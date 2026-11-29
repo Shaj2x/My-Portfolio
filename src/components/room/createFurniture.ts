@@ -1278,28 +1278,148 @@ export function createFurniture(env: THREE.Texture | null = null): FurnitureHand
   }
 
   // ---------- tapestry: "IF YOURE READING THIS ITS TOO LATE" ----------
-  // The artwork itself (public/room/tapestry.jpg: the lettering and the praying hands, cropped and
-  // set on black at the tapestry's proportions), so it reads exactly like the real one. Plain black
-  // cloth stands in for the moment before it loads.
+  // A printed polyester flag tacked to the wall: the artwork itself (public/room/tapestry.jpg, the
+  // lettering and the praying hands) printed onto a near-black woven cloth with a stitched hem. It
+  // hangs from three tacks, so it sags a little between them, falls in soft vertical folds that
+  // deepen toward the bottom, keeps the faint creases of being folded in a packet, and its bottom
+  // corners lift off the wall.
   {
     const { pos, w, h } = LAYOUT.tapestry;
-    const tex = paintTexture(4, 4, (c, cw, ch) => {
-      c.fillStyle = "#000";
-      c.fillRect(0, 0, cw, ch);
-    });
-    new THREE.TextureLoader().load("/room/tapestry.jpg", (art) => {
-      art.colorSpace = THREE.SRGBColorSpace;
-      art.anisotropy = 8;
-      const m = cloth.material as THREE.MeshStandardMaterial;
-      m.map = art;
-      m.needsUpdate = true;
-      tex.dispose();
-    });
-    const geo = new THREE.PlaneGeometry(w, h, 30, 20);
+    const TW = 2048;
+    const TH = Math.round((TW * h) / w);
+    const canvas = document.createElement("canvas");
+    canvas.width = TW;
+    canvas.height = TH;
+    const c = canvas.getContext("2d")!;
+    /** the woven ground: near-black, with threads and a little uneven dye */
+    const weave = (alpha: number) => {
+      for (let y = 0; y < TH; y += 3) {
+        c.fillStyle = `rgba(255,255,255,${(0.012 + rnd() * 0.02) * alpha})`;
+        c.fillRect(0, y, TW, 1);
+      }
+      for (let x = 0; x < TW; x += 3) {
+        c.fillStyle = `rgba(0,0,0,${(0.12 + rnd() * 0.14) * alpha})`;
+        c.fillRect(x, 0, 1, TH);
+      }
+    };
+    c.fillStyle = "#0b0b0c";
+    c.fillRect(0, 0, TW, TH);
+    for (let k = 0; k < 26; k++) {
+      const x = between(0, TW);
+      const y = between(0, TH);
+      const r = between(120, 420);
+      const g = c.createRadialGradient(x, y, 0, x, y, r);
+      const lift = between(0, 1) < 0.5;
+      g.addColorStop(0, lift ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.18)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = g;
+      c.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    weave(1);
+    /** the hem: a folded edge, slightly darker, with a line of stitching */
+    const hem = () => {
+      const m = 26;
+      c.strokeStyle = "rgba(0,0,0,0.5)";
+      c.lineWidth = m;
+      c.strokeRect(m / 2, m / 2, TW - m, TH - m);
+      c.strokeStyle = "rgba(220,220,220,0.16)";
+      c.lineWidth = 2;
+      c.setLineDash([12, 9]);
+      c.strokeRect(m + 6, m + 6, TW - 2 * (m + 6), TH - 2 * (m + 6));
+      c.setLineDash([]);
+    };
+    hem();
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    const art = new Image();
+    art.onload = () => {
+      // the print: the artwork centred, its lettering and the hands filling most of the cloth with an
+      // even margin top and bottom. "lighten" keeps only the white ink, so the cloth shows around it.
+      const dh = TH * 0.84;
+      const dw = (art.width / art.height) * dh;
+      c.save();
+      c.globalCompositeOperation = "lighten";
+      c.globalAlpha = 0.9;
+      c.drawImage(art, (TW - dw) / 2, (TH - dh) / 2, dw, dh);
+      c.restore();
+      // the ink sits in the weave: threads run over the lettering too
+      weave(0.7);
+      hem();
+      tex.needsUpdate = true;
+    };
+    art.src = "/room/tapestry.jpg";
+
+    // a small tile of over-and-under threads, repeated across the cloth as a bump map
+    const bump = paintTexture(
+      32,
+      32,
+      (b, bw, bh) => {
+        b.fillStyle = "#808080";
+        b.fillRect(0, 0, bw, bh);
+        for (let y = 0; y < bh; y += 4)
+          for (let x = 0; x < bw; x += 4) {
+            const over = ((x + y) / 4) % 2 === 0;
+            b.fillStyle = over ? "#b8b8b8" : "#4c4c4c";
+            b.fillRect(x, y, 4, 2);
+            b.fillStyle = over ? "#4c4c4c" : "#b8b8b8";
+            b.fillRect(x, y + 2, 4, 2);
+          }
+      },
+      [w / 0.012, h / 0.012],
+    );
+    bump.colorSpace = THREE.NoColorSpace;
+
+    // the drape, in the cloth's own frame (x across, y up, +z out from the wall into the room)
+    const geo = new THREE.PlaneGeometry(w, h, 80, 72);
     const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setZ(i, 0.006 * Math.sin(p.getX(i) * 14) * (0.4 + (h / 2 - p.getY(i)) / h));
+    const smooth = (a: number, b: number, v: number) => {
+      const t = THREE.MathUtils.clamp((v - a) / (b - a), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const tacks = [-w / 2 + 0.04, 0, w / 2 - 0.04];
+    for (let k = 0; k < p.count; k++) {
+      const x = p.getX(k);
+      const y = p.getY(k);
+      const down = (h / 2 - y) / h; // 0 at the top edge, 1 at the bottom
+      // soft vertical folds, deeper toward the bottom where nothing holds the cloth
+      const folds = 0.5 + 0.5 * (0.6 * Math.sin(x * 9.3 + 0.7) + 0.4 * Math.sin(x * 21.7 + 2.1));
+      let z = 0.003 + (0.004 + 0.016 * down) * folds;
+      // between the tacks the top edge droops and bellies out a little
+      const nearTop = 1 - smooth(0, 0.18, down);
+      const gap = Math.min(...tacks.map((t) => Math.abs(x - t)));
+      const sag = Math.sin(Math.min(1, gap / (w / 2 - 0.04)) * Math.PI) * nearTop;
+      z += 0.008 * sag;
+      // the creases from being folded in its packet: two across, one down the middle
+      for (const cy of [h / 6, -h / 6]) z += 0.0025 * Math.exp(-(((y - cy) / 0.012) ** 2));
+      z += 0.0025 * Math.exp(-((x / 0.012) ** 2));
+      // the bottom corners curl away from the wall
+      z += 0.02 * smooth(0.82, 1, down) * smooth(w / 2 - 0.3, w / 2, Math.abs(x));
+      p.setZ(k, z);
+      p.setY(k, y - 0.012 * sag);
+    }
     geo.computeVertexNormals();
-    const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
+    const clothMat = new THREE.MeshPhysicalMaterial({
+      map: tex,
+      bumpMap: bump,
+      bumpScale: 0.6,
+      roughness: 0.88,
+      sheen: 0.35,
+      sheenRoughness: 0.7,
+      sheenColor: new THREE.Color("#3c3c40"),
+      side: THREE.DoubleSide,
+    });
+    const cloth = new THREE.Mesh(geo, clothMat);
+    cloth.castShadow = true;
+    cloth.receiveShadow = true;
+    // the three tacks it hangs from
+    const tackMat = std("#c9c9cc", 0.3, 0.9);
+    for (const t of tacks) {
+      const tack = new THREE.Mesh(new THREE.SphereGeometry(0.009, 12, 8), tackMat);
+      tack.scale.z = 0.6;
+      tack.position.set(t, h / 2 - 0.025, 0.012);
+      cloth.add(tack);
+    }
     cloth.rotation.y = -Math.PI / 2;
     place(cloth, pos[0] - 0.01, pos[1], pos[2], group, false);
   }
