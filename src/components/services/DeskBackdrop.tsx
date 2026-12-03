@@ -26,14 +26,8 @@ const DeskBackdrop = () => {
         if (cancelled) return;
         try {
           room = createPlainRoom(container, { seated: true, muted: true, onFirstFrame: () => setShown(true) });
-          // what's on the screen in front of you: the page you're on
-          room.showProject({
-            name: "services",
-            status: "Shajith Sasikumar",
-            title: "What I build",
-            description: "AI receptionists · End-to-end automation · Websites · Brand identity · AI voice agents · Custom AI · 1-on-1 tutoring",
-            footer: "London, Ontario",
-          });
+          // the monitor stays dark and quiet: the page's own headline sits in front of it
+          room.showProject({ name: "services", title: "", description: "", status: "", footer: "" });
         } catch {
           return; // no WebGL: the dark stand-in stays
         }
