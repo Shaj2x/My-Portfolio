@@ -18,6 +18,7 @@ export default {
       fontFamily: {
         sans: ["Space Grotesk", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
+        editorial: ["\"Instrument Serif\"", "Georgia", "serif"],
       },
       colors: {
         border: "hsl(var(--border))",
