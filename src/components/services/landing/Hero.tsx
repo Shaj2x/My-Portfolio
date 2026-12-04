@@ -116,7 +116,7 @@ export const Hero = ({ jump }: { jump: (id: string) => (e: MouseEvent) => void }
             <motion.span className="block" style={{ color: COBALT }} {...rise(0.12)}>
               answered
             </motion.span>
-            <span className="sr-only">: AI receptionists and websites for small businesses, by Shajith Sasikumar in London, Ontario.</span>
+            <span className="sr-only">: AI receptionists and websites for small businesses, by Shajith Sasikumar in Toronto, Ontario.</span>
           </h1>
         </div>
 

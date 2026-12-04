@@ -181,7 +181,7 @@ const ServicesPage = () => {
               <div className="mt-12 grid gap-8 border-t border-white/10 pt-8 sm:grid-cols-3">
                 {[
                   ["Shajith Sasikumar", "Electrical Engineering + Ivey HBA, Western University"],
-                  ["Based in", "London, Ontario, working with businesses anywhere"],
+                  ["Based in", "Toronto, Ontario, working with businesses anywhere"],
                   ["Every project", "Planned, built, tested and supported by me, not handed to a team"],
                 ].map(([k, v]) => (
                   <div key={k}>
@@ -263,7 +263,7 @@ const ServicesPage = () => {
 
       <footer className="relative z-10 border-t border-white/[0.06] bg-[#0a0a0b]">
         <div className={`${shell} flex flex-wrap items-center justify-between gap-3 py-6 font-mono text-[11px] uppercase tracking-[0.14em] text-white/40`}>
-          <p>Shajith Sasikumar · London, Ontario · {new Date().getFullYear()}</p>
+          <p>Shajith Sasikumar · Toronto, Ontario · {new Date().getFullYear()}</p>
           <Link to="/" className={`inline-flex min-h-[44px] items-center rounded-sm transition-colors hover:text-white ${focusRing}`}>
             Back to the 3D room
           </Link>
