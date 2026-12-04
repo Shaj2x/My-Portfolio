@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { RoomMonitor } from "./RoomMonitor";
-import { ShootingStars } from "./ShootingStars";
 import { Silk } from "./Silk";
 import { EASE_OUT } from "./motion";
 
@@ -21,43 +20,45 @@ const INK = "#111114";
 /** Archivo at its narrowest, set both ways so every browser picks the condensed cut */
 const CONDENSED = { fontStretch: "62%", fontVariationSettings: '"wdth" 62' } as const;
 
-/** thin rings spreading from behind the monitor; the outer one breathes slowly */
-/** a soft patch of light behind something, so the rings and stars fade out behind it (on the silk it reads as a glow) */
+/** a soft patch of light behind something, so the rings fade out behind it (on the silk it reads as a glow) */
 const Halo = ({ className = "-inset-x-10 -inset-y-6", blur = "blur-xl" }: { className?: string; blur?: string }) => (
   <span className={`pointer-events-none absolute -z-10 rounded-[48px] bg-[#faf9f7]/90 ${blur} ${className}`} aria-hidden="true" />
 );
 
+/**
+ * thin rings rippling out from behind the monitor, as if it's ringing: each one starts small, grows
+ * slowly until it has passed the edges of the screen, fading as it goes, and a new one follows, so it
+ * never stops. Under reduced motion the rings stand still.
+ */
+const RING_COUNT = 6;
+const RING_PERIOD = 18; // seconds for one ring to travel out
 const SignalRings = () => {
   const reduce = useReducedMotion();
   return (
-    <svg className="pointer-events-none absolute left-1/2 top-[56%] h-[1500px] w-[1500px] -translate-x-1/2 -translate-y-1/2" viewBox="0 0 1500 1500" fill="none" aria-hidden="true">
-      {[260, 380, 500, 620, 740].map((r, i) => (
-        <motion.circle
-          key={r}
-          cx={750}
-          cy={750}
-          r={r}
-          stroke={COBALT}
-          strokeOpacity={0.28 - i * 0.045}
-          strokeWidth={1.5}
-          initial={reduce ? false : { pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 1.2, ease: EASE_OUT, delay: 0.15 + i * 0.08 }}
-        />
-      ))}
-      {!reduce && (
-        <motion.circle
-          cx={750}
-          cy={750}
-          r={260}
-          stroke={COBALT}
-          strokeWidth={2}
-          initial={{ scale: 1, opacity: 0.45 }}
-          animate={{ scale: 2.85, opacity: 0 }}
-          transition={{ duration: 3.6, ease: "easeOut", repeat: Infinity, repeatDelay: 0.6, delay: 1.4 }}
-          style={{ transformOrigin: "750px 750px" }}
-        />
-      )}
+    <svg className="pointer-events-none absolute left-1/2 top-[56%] h-[3000px] w-[3000px] -translate-x-1/2 -translate-y-1/2" viewBox="0 0 3000 3000" fill="none" aria-hidden="true">
+      {reduce
+        ? [260, 420, 580, 740, 900].map((r, i) => <circle key={r} cx={1500} cy={1500} r={r} stroke={COBALT} strokeOpacity={0.26 - i * 0.04} strokeWidth={1.5} />)
+        : Array.from({ length: RING_COUNT }, (_, i) => (
+            <motion.circle
+              key={i}
+              cx={1500}
+              cy={1500}
+              r={100}
+              stroke={COBALT}
+              strokeWidth={1.5}
+              vectorEffect="non-scaling-stroke"
+              style={{ transformOrigin: "1500px 1500px" }}
+              initial={{ scale: 1, opacity: 0 }}
+              animate={{ scale: 15, opacity: [0, 0.42, 0.3, 0] }}
+              transition={{
+                duration: RING_PERIOD,
+                ease: "linear",
+                repeat: Infinity,
+                delay: (i * RING_PERIOD) / RING_COUNT,
+                opacity: { duration: RING_PERIOD, times: [0, 0.06, 0.55, 1], repeat: Infinity, ease: "linear", delay: (i * RING_PERIOD) / RING_COUNT },
+              }}
+            />
+          ))}
     </svg>
   );
 };
@@ -72,7 +73,6 @@ export const Hero = ({ jump }: { jump: (id: string) => (e: MouseEvent) => void }
     <section className="relative overflow-hidden bg-[#f3f1ee] font-archivo" style={{ color: INK }}>
       <Silk />
       <SignalRings />
-      <ShootingStars color={COBALT} />
 
       {/* the hero's own top bar */}
       <div className="relative z-20 mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-5 pt-5 sm:px-10 sm:pt-7">
