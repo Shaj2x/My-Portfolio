@@ -1,17 +1,20 @@
+import { useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import { EASE_OUT, useMedia } from "./motion";
 
 /*
- * Selected work as rows: a still from each project's recording beside what it is and does. A row
- * answers the pointer the way the Taste skill's hover layer does (the picture zooms a little inside
- * its frame, the title steps, the link arrow moves); nothing follows the cursor or tilts. Every line
- * is from the project's own write-up.
+ * Selected work as a list of big rows. On a desktop, hovering a row brings up its screen recording,
+ * which follows the cursor on a spring and tilts a little with its speed. On a phone each row
+ * carries its picture inline. Every line here is from the project's own write-up.
  */
 
 export const WORK = [
   {
     title: "Marq Living",
     kind: "Web app + building automation",
+    year: "2026",
     text: "A resident app for The Marq, my building in London, Ontario: a live shuttle map with delay alerts, laundry that shows which machines are free, and room booking that switches the lights and HVAC on for you.",
     media: "Marq-Living-Platform",
     href: "/work/marq-living",
@@ -19,6 +22,7 @@ export const WORK = [
   {
     title: "DevAssist",
     kind: "AI agents",
+    year: "2026",
     text: "Takes a plain-English change request and has five AI agents plan, write and test it in a locked sandbox before a person approves it.",
     media: "devassist",
     href: "/work/devassist",
@@ -26,53 +30,108 @@ export const WORK = [
   {
     title: "Digital Dash",
     kind: "Live product",
+    year: "2025",
     text: "A study dashboard students style their own way: focus timers, tasks, grades, a calendar and study rooms with friends.",
     media: "digitaldash",
     href: "https://usedigitaldash.vercel.app",
   },
 ] as const;
 
-export const WorkList = () => (
-  <ul className="border-t border-[#e3e3e3]">
-    {WORK.map((w) => {
-      const external = w.href.startsWith("http");
-      const body = (
-        <div className="grid items-center gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12">
-          <div className="aspect-[16/10] overflow-hidden rounded-[16px] border border-[#e3e3e3] bg-[#eeeeee]">
-            <img
-              src={`/projects/demos/${w.media}.jpg`}
-              alt={`${w.title}, a screen from the app`}
-              loading="lazy"
-              className="h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:group-hover:scale-[1.03]"
-            />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[13px] font-medium text-[#555]">{w.kind}</p>
-            <h3 className="mt-2 text-[1.5rem] font-normal leading-[1.15] tracking-[-0.03em] text-[#0a0a0a] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:group-hover:translate-x-1 sm:text-[1.75rem]">
-              {w.title}
-            </h3>
-            <p className="mt-3 max-w-[52ch] text-base leading-relaxed text-[#2a2a2a]">{w.text}</p>
-            <span className="mt-5 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#1f6b3a]">
-              {external ? "Open the live site" : "Read the case study"}
-              <ArrowUpRight className="h-4 w-4 transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />
-            </span>
-          </div>
-        </div>
-      );
-      const cls = "group block border-b border-[#e3e3e3] py-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6b3a] sm:py-10";
-      return (
-        <li key={w.title}>
-          {external ? (
-            <a href={w.href} target="_blank" rel="noopener noreferrer" className={cls}>
-              {body}
-            </a>
-          ) : (
-            <Link to={w.href} className={cls}>
-              {body}
-            </Link>
-          )}
-        </li>
-      );
-    })}
-  </ul>
-);
+const Media = ({ name, title, still }: { name: string; title: string; still: boolean }) =>
+  still ? (
+    <img src={`/projects/demos/${name}.jpg`} alt={`${title}, a screen from the app`} loading="lazy" className="h-full w-full object-cover object-top" />
+  ) : (
+    <video className="h-full w-full object-cover object-top" autoPlay muted loop playsInline preload="metadata" poster={`/projects/demos/${name}.jpg`} aria-hidden="true">
+      <source src={`/projects/demos/${name}.webm`} type="video/webm" />
+      <source src={`/projects/demos/${name}.mp4`} type="video/mp4" />
+    </video>
+  );
+
+export const WorkList = () => {
+  const reduce = useReducedMotion() ?? false;
+  const desktop = useMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
+  const [active, setActive] = useState<number | null>(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const x = useSpring(mx, { stiffness: 260, damping: 26, mass: 0.5 });
+  const y = useSpring(my, { stiffness: 260, damping: 26, mass: 0.5 });
+  const rotate = useSpring(0, { stiffness: 200, damping: 20 });
+  const lastX = useRef(0);
+  const onMove = (e: MouseEvent) => {
+    mx.set(e.clientX);
+    my.set(e.clientY);
+    rotate.set(Math.max(-8, Math.min(8, (e.clientX - lastX.current) * 0.4)));
+    lastX.current = e.clientX;
+  };
+
+  return (
+    <div onMouseMove={desktop ? onMove : undefined} onMouseLeave={() => setActive(null)}>
+      <ul className="border-t border-white/10">
+        {WORK.map((w, i) => {
+          const external = w.href.startsWith("http");
+          const body = (
+            <>
+              {!desktop && (
+                <div className="mb-5 aspect-[16/10] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111214]">
+                  <Media name={w.media} title={w.title} still={reduce} />
+                </div>
+              )}
+              <div className="grid items-baseline gap-x-8 gap-y-3 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)_auto]">
+                <h3 className="flex items-baseline gap-4 text-[2.2rem] font-medium leading-none tracking-[-0.045em] text-white transition-[color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] sm:text-[3.6rem] lg:group-hover:translate-x-3">
+                  <span className="font-mono text-xs tracking-normal text-white/35">{String(i + 1).padStart(2, "0")}</span>
+                  {w.title}
+                </h3>
+                <p className="max-w-[48ch] text-[15px] leading-relaxed text-white/60">{w.text}</p>
+                <div className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-white/45 lg:flex-col lg:items-end">
+                  <span>{w.kind}</span>
+                  <span className="inline-flex items-center gap-1.5 text-[#ffb35c]">
+                    {external ? "Live site" : "Case study"} <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                  </span>
+                </div>
+              </div>
+            </>
+          );
+          const cls =
+            "group block border-b border-white/10 py-9 transition-colors duration-300 hover:bg-white/[0.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb35c] sm:py-12";
+          return (
+            <li key={w.title} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)}>
+              {external ? (
+                <a href={w.href} target="_blank" rel="noopener noreferrer" className={cls}>
+                  {body}
+                </a>
+              ) : (
+                <Link to={w.href} className={cls}>
+                  {body}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* the floating preview that follows the cursor */}
+      {desktop && (
+        <motion.div className="pointer-events-none fixed left-0 top-0 z-40 h-[240px] w-[380px]" style={{ x, y, rotate, translateX: "-50%", translateY: "-60%" }} aria-hidden="true">
+          <AnimatePresence>
+            {active !== null && (
+              <motion.div
+                key="preview"
+                className="relative h-full w-full overflow-hidden rounded-2xl border border-white/15 bg-[#111214] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.25, ease: EASE_OUT }}
+              >
+                {WORK.map((w, i) => (
+                  <div key={w.title} className={`absolute inset-0 transition-opacity duration-200 ${i === active ? "opacity-100" : "opacity-0"}`}>
+                    <Media name={w.media} title={w.title} still={reduce} />
+                  </div>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      )}
+    </div>
+  );
+};

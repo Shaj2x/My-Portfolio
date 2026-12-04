@@ -71,10 +71,10 @@ export const ServicesShowcase = ({ wide = false }: { wide?: boolean }) => {
  * address, alongside the email app.
  */
 export const StartProject = ({ id, variant = "room" }: { id: string; variant?: "room" | "page" }) => {
-  // the services page has its own heading and the light theme; the room keeps its dark panel
+  // the services page has its own heading, squarer controls and the lamp's amber; the room keeps its pills
   const page = variant === "page";
-  const round = "rounded-full";
-  const ring = page ? "focus-visible:outline-[#1f6b3a]" : "focus-visible:outline-amber-200";
+  const round = page ? "rounded-lg" : "rounded-full";
+  const ring = page ? "focus-visible:outline-[#ffb35c]" : "focus-visible:outline-amber-200";
   const [picked, setPicked] = useState<string[]>([]);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
@@ -104,39 +104,15 @@ export const StartProject = ({ id, variant = "room" }: { id: string; variant?: "
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
   };
-  // the room's panel is dark with amber; the services page is light with its green action
-  const t = page
-    ? {
-        box: "rounded-2xl border border-[#e3e3e3] bg-white p-5 sm:p-7",
-        label: "text-[13px] font-medium text-[#555]",
-        chipOn: "border-[#1f6b3a] bg-[#1f6b3a] text-white",
-        chipOff: "border-[#d6d6d6] bg-white text-[#0a0a0a] hover:border-[#0a0a0a]",
-        field: "rounded-xl border-[#d6d6d6] bg-white text-[#0a0a0a] placeholder:text-[#8a8a8a] focus:border-[#1f6b3a]",
-        primary: "bg-[#1f6b3a] font-medium text-white hover:bg-[#185730]",
-        secondary: "border border-[#d6d6d6] bg-white text-[#0a0a0a] hover:border-[#0a0a0a]",
-        tick: "text-[#1f6b3a]",
-        note: "text-[13px] text-[#555]",
-        noteStrong: "text-[#0a0a0a]",
-      }
-    : {
-        box: "mt-4 max-w-2xl rounded-2xl border border-white/10 bg-white/[0.04] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]",
-        label: "text-xs text-white/60",
-        chipOn: "border-amber-200/70 bg-amber-200/15 text-amber-100",
-        chipOff: "border-white/10 bg-white/[0.05] text-white/80 hover:border-white/25",
-        field: "rounded-xl border-white/10 bg-white/[0.04] text-white placeholder:text-white/45 focus:border-amber-200/60",
-        primary: "bg-amber-200 font-semibold text-[#1a1408] hover:bg-amber-100",
-        secondary: "border border-white/15 bg-white/[0.06] text-white hover:border-white/30",
-        tick: "text-amber-200",
-        note: "text-xs text-white/55",
-        noteStrong: "text-white/80",
-      };
-  const field = `w-full min-h-[44px] border px-3 py-2.5 text-sm outline-none transition-colors ${t.field}`;
-  const control = `inline-flex items-center gap-1.5 ${round} text-sm transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${ring}`;
+  const field = `w-full min-h-[44px] ${page ? "rounded-lg focus:border-[#ffb35c]/70" : "rounded-xl focus:border-amber-200/60"} border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-white placeholder:text-white/45 outline-none transition-colors`;
   return (
-    <div id={id} className={t.box}>
+    <div
+      id={id}
+      className={page ? "rounded-xl border border-white/[0.08] bg-[#111317] p-5 sm:p-6" : "mt-4 max-w-2xl rounded-2xl border border-white/10 bg-white/[0.04] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"}
+    >
       {!page && <p className="mb-3 text-sm font-semibold text-white">Tell me what you have in mind</p>}
       <fieldset>
-        <legend className={`mb-2 ${t.label}`}>What do you need? Pick any.</legend>
+        <legend className="mb-2 text-xs text-white/60">What do you need? Pick any.</legend>
         <div className="flex flex-wrap gap-2">
           {services.map((s) => {
             const on = picked.includes(s.title);
@@ -146,7 +122,7 @@ export const StartProject = ({ id, variant = "room" }: { id: string; variant?: "
                 type="button"
                 aria-pressed={on}
                 onClick={() => setPicked((p) => (on ? p.filter((x) => x !== s.title) : [...p, s.title]))}
-                className={`inline-flex min-h-[44px] items-center ${round} border px-3.5 text-[13px] transition-colors duration-150 sm:min-h-[38px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${ring} ${on ? t.chipOn : t.chipOff}`}
+                className={`inline-flex min-h-[44px] items-center ${round} border px-3.5 text-xs transition-colors duration-150 sm:min-h-[36px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${ring} ${on ? (page ? "border-[#ffb35c]/70 bg-[#ffb35c]/15 text-[#ffd9ad]" : "border-amber-200/70 bg-amber-200/15 text-amber-100") : "border-white/10 bg-white/[0.05] text-white/80 hover:border-white/25"}`}
               >
                 {s.title}
               </button>
@@ -154,35 +130,35 @@ export const StartProject = ({ id, variant = "room" }: { id: string; variant?: "
           })}
         </div>
       </fieldset>
-      <div className="mt-4 grid gap-3">
-        <label className={`grid gap-1.5 ${t.label}`}>
+      <div className="mt-3 grid gap-2.5">
+        <label className="grid gap-1 text-xs text-white/60">
           Your name
           <input className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder="Optional" autoComplete="name" />
         </label>
-        <label className={`grid gap-1.5 ${t.label}`}>
+        <label className="grid gap-1 text-xs text-white/60">
           About the project
-          <textarea className={`${field} min-h-[96px] resize-y`} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Your business, what you'd like built, and any timeline" />
+          <textarea className={`${field} min-h-[88px] resize-y`} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Your business, what you'd like built, and any timeline" />
         </label>
       </div>
-      <div className="mt-5 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {links.map((l, i) => (
           <a
             key={l.label}
             href={l.href}
             target={l.href.startsWith("mailto:") ? undefined : "_blank"}
             rel="noopener noreferrer"
-            className={`${control} min-h-[46px] px-5 ${i === 0 ? t.primary : t.secondary}`}
+            className={`inline-flex min-h-[46px] items-center gap-1.5 ${round} px-4 text-sm transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${ring} ${i === 0 ? (page ? "bg-[#ffb35c] font-semibold text-[#1a0f04] hover:bg-[#ffc67f]" : "bg-amber-200 font-semibold text-[#1a1408] hover:bg-amber-100") : "border border-white/15 bg-white/[0.06] text-white hover:border-white/30"}`}
           >
             {l.label}
           </a>
         ))}
-        <button type="button" onClick={copy} className={`${control} min-h-[46px] px-5 ${t.secondary}`}>
-          {copied ? <Check className={`h-3.5 w-3.5 ${t.tick}`} aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+        <button type="button" onClick={copy} className={`inline-flex min-h-[46px] items-center gap-1.5 ${round} border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${ring} border-white/15 bg-white/[0.06] px-4 text-sm text-white transition-colors duration-150 hover:border-white/30`}>
+          {copied ? <Check className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
           {copied ? "Copied" : "Copy my email"}
         </button>
       </div>
-      <p className={`mt-4 ${t.note}`} aria-live="polite">
-        Or write to me directly at <span className={t.noteStrong}>{profile.email}</span>
+      <p className="mt-3 text-xs text-white/55" aria-live="polite">
+        Or write to me directly at <span className="text-white/80">{profile.email}</span>
       </p>
     </div>
   );
