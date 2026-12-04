@@ -19,6 +19,7 @@ export default {
         sans: ["Space Grotesk", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
         editorial: ["\"Instrument Serif\"", "Georgia", "serif"],
+        archivo: ["Archivo", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",

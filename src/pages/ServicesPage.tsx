@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Github, Linkedin, Mail, Phone } from "lucide-react";
 import { profile, training } from "@/data/portfolio";
 import { StartProject } from "@/components/ServicesShowcase";
-import DeskBackdrop from "@/components/services/DeskBackdrop";
 import { Hero } from "@/components/services/landing/Hero";
 import { WorkList } from "@/components/services/landing/WorkList";
 import { ServicesTrack } from "@/components/services/landing/ServicesTrack";
@@ -14,7 +13,8 @@ import { EASE_OUT, Magnetic, Marquee } from "@/components/services/landing/motio
 /*
  * What I build, for the small businesses I build it for: the services landing page. Clicking the
  * desk chair in the 3D room sits you down here, so the first screen is the desk seen from the chair
- * (DeskBackdrop) with a headline written against the visitor's own clock.
+ * The first screen is cream and orange in one typeface, with the room live on a monitor: click it to
+ * step inside. The rest of the page is dark.
  *
  * Its moments, one per section and each about the thing it sells: the clock headline and a live
  * call card; a marquee pushed by the scroll; the work list whose recordings follow the cursor; the
@@ -64,7 +64,8 @@ const ServicesPage = () => {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    // the hero has its own top bar, so the site header only comes in once the hero has scrolled away
+    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.85);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -102,9 +103,8 @@ const ServicesPage = () => {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#0a0a0b] text-white selection:bg-[#ffb35c]/30">
-      <DeskBackdrop />
 
-      <header className={`fixed inset-x-0 top-0 z-30 transition-[background-color,border-color] duration-300 ${scrolled ? "border-b border-white/[0.06] bg-[#0a0a0b]/80 backdrop-blur-md" : "border-b border-transparent"}`}>
+      <header className={`fixed inset-x-0 top-0 z-30 border-b border-white/[0.06] bg-[#0a0a0b]/85 backdrop-blur-md transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${scrolled ? "visible translate-y-0" : "invisible -translate-y-full"}`}>
         <div className={`${shell} flex items-center justify-between gap-4 py-3`}>
           <Link to="/" className={`inline-flex min-h-[44px] items-center gap-2 rounded-md text-sm text-white/75 transition-colors hover:text-white ${focusRing}`}>
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Shajith Sasikumar
