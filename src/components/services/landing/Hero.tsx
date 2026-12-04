@@ -1,13 +1,14 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowRight, PhoneIncoming } from "lucide-react";
-import { EASE_OUT, Magnetic, RiseLine } from "./motion";
+import { ArrowDown, ArrowRight, Pause, PhoneIncoming, Play } from "lucide-react";
+import { EASE_OUT, RiseLine } from "./motion";
 
 /*
  * The first screen. Its headline is written against the visitor's own clock: late at night it says
  * you're closed, in the middle of the day that you're with a customer, and either way the phone
- * still gets answered. The time ticks. Below it, a call card cycles through what the receptionist
- * does on a real call (marked as a demo).
+ * still gets answered. The time ticks. Beside it, a call card steps through what the receptionist
+ * does on a call (marked as a demo), with a pause button because it keeps going. The hero enters
+ * once on load, in about a second.
  */
 
 /** what you're doing at this hour, when the phone rings */
@@ -33,17 +34,18 @@ const CALL = [
 const LiveCall = () => {
   const reduce = useReducedMotion();
   const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const running = !reduce && !paused;
   useEffect(() => {
-    if (reduce) return;
-    const t = window.setInterval(() => setI((n) => (n + 1) % CALL.length), 2600);
+    if (!running) return;
+    const t = window.setInterval(() => setI((n) => (n + 1) % CALL.length), 3000);
     return () => window.clearInterval(t);
-  }, [reduce]);
+  }, [running]);
   const step = CALL[i];
   return (
     <div className="flex w-full max-w-[360px] items-center gap-3 rounded-2xl border border-white/10 bg-[#0b0c0f]/80 p-3 pr-4 backdrop-blur-md">
       <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ffb35c] text-[#1a0f04]">
         <PhoneIncoming className="h-4 w-4" aria-hidden="true" />
-        {!reduce && <span className="absolute inset-0 animate-ping rounded-full bg-[#ffb35c]/40 [animation-duration:2.4s]" aria-hidden="true" />}
       </span>
       <div className="min-w-0 flex-1" aria-live="polite">
         <AnimatePresence mode="wait" initial={false}>
@@ -59,16 +61,26 @@ const LiveCall = () => {
           </motion.div>
         </AnimatePresence>
       </div>
-      {/* the line is live: a small voice meter */}
+      {/* the line is live: a small voice meter, still when paused */}
       <span className="flex h-6 items-center gap-[3px]" aria-hidden="true">
         {[0.5, 0.9, 0.6, 1, 0.7].map((s, k) => (
           <span
             key={k}
-            className="w-[3px] origin-center rounded-full bg-white/60 motion-safe:animate-[voice-bar_1s_ease-in-out_infinite]"
+            className={`w-[3px] origin-center rounded-full bg-white/60 ${running ? "animate-[voice-bar_1s_ease-in-out_infinite]" : ""}`}
             style={{ height: `${s * 100}%`, animationDelay: `${k * 0.12}s` }}
           />
         ))}
       </span>
+      {!reduce && (
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          aria-label={paused ? "Play the call demo" : "Pause the call demo"}
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb35c]"
+        >
+          {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+        </button>
+      )}
     </div>
   );
 };
@@ -84,7 +96,7 @@ export const Hero = ({ jump }: { jump: (id: string) => (e: MouseEvent) => void }
   const fade = (delay: number) =>
     reduce
       ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.3, delay } }
-      : { initial: { opacity: 0, transform: "translateY(12px)" }, animate: { opacity: 1, transform: "translateY(0px)" }, transition: { duration: 0.8, ease: EASE_OUT, delay } };
+      : { initial: { opacity: 0, transform: "translateY(12px)" }, animate: { opacity: 1, transform: "translateY(0px)" }, transition: { duration: 0.7, ease: EASE_OUT, delay } };
 
   return (
     <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
@@ -100,35 +112,33 @@ export const Hero = ({ jump }: { jump: (id: string) => (e: MouseEvent) => void }
         </motion.h1>
 
         <p className="mt-6 text-[2.7rem] font-medium leading-[0.98] tracking-[-0.045em] text-white sm:text-[4.6rem] lg:text-[6.2rem]">
-          <RiseLine delay={0.1}>
+          <RiseLine delay={0}>
             It's <time className="font-editorial font-normal italic tracking-[-0.02em] text-[#ffb35c]">{time}</time>.
           </RiseLine>
-          <RiseLine delay={0.2} className="text-white/55">
+          <RiseLine delay={0.06} className="text-white/55">
             {situation(now)}
           </RiseLine>
-          <RiseLine delay={0.3}>
+          <RiseLine delay={0.12}>
             Your phone still gets <span className="font-editorial font-normal italic tracking-[-0.02em]">answered.</span>
           </RiseLine>
         </p>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div>
-            <motion.p {...fade(0.55)} className="max-w-[46ch] text-base leading-relaxed text-white/70 sm:text-lg">
+            <motion.p {...fade(0.2)} className="max-w-[46ch] text-base leading-relaxed text-white/70 sm:text-lg">
               I build AI receptionists that book, answer and follow up for you, and the websites they live on. Planned, built and handed over by one person.
             </motion.p>
-            <motion.div {...fade(0.65)} className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Magnetic>
-                <a
+            <motion.div {...fade(0.26)} className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <a
                   href="#contact"
                   onClick={jump("contact")}
-                  className="group inline-flex min-h-[56px] items-center gap-3 rounded-full bg-[#ffb35c] pl-6 pr-2 text-[15px] font-semibold text-[#1a0f04] transition-colors duration-150 hover:bg-[#ffc67f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffb35c]"
+                  className="group inline-flex min-h-[56px] items-center gap-3 rounded-full bg-[#ffb35c] pl-6 pr-2 text-[15px] font-semibold text-[#1a0f04] transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#ffc67f] active:translate-y-0 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffb35c]"
                 >
                   Start a project
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-[#1a0f04] text-[#ffb35c] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:rotate-[-45deg]">
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </a>
-              </Magnetic>
               <a
                 href="#work"
                 onClick={jump("work")}
@@ -138,7 +148,7 @@ export const Hero = ({ jump }: { jump: (id: string) => (e: MouseEvent) => void }
               </a>
             </motion.div>
           </div>
-          <motion.div {...fade(0.8)} className="flex flex-col items-start gap-2 lg:items-end">
+          <motion.div {...fade(0.3)} className="flex flex-col items-start gap-2 lg:items-end">
             <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">Live demo · what a call looks like</span>
             <LiveCall />
           </motion.div>

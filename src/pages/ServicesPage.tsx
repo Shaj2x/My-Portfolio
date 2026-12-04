@@ -1,6 +1,6 @@
-import { useEffect, useId, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Github, Linkedin, Mail, Phone } from "lucide-react";
 import { profile, training } from "@/data/portfolio";
 import { StartProject } from "@/components/ServicesShowcase";
@@ -9,19 +9,17 @@ import { Hero } from "@/components/services/landing/Hero";
 import { WorkList } from "@/components/services/landing/WorkList";
 import { ServicesTrack } from "@/components/services/landing/ServicesTrack";
 import { Process } from "@/components/services/landing/Process";
-import { EASE_OUT, Magnetic, Marquee } from "@/components/services/landing/motion";
 
 /*
  * What I build, for the small businesses I build it for: the services landing page. Clicking the
  * desk chair in the 3D room sits you down here, so the first screen is the desk seen from the chair
  * (DeskBackdrop) with a headline written against the visitor's own clock.
  *
- * Its moments, one per section and each about the thing it sells: the clock headline and a live
- * call card; a marquee pushed by the scroll; the work list whose recordings follow the cursor; the
- * services as a pinned sideways track, each panel showing its service working; a process line that
- * draws itself; and a close with a magnetic button. Everything below the first screen sits on a
- * solid ground. Every claim is the site's own (projects from their write-ups). Under reduced motion
- * each piece rests in its finished state.
+ * Deslopped with the Taste skill: the hero enters once, in about a second; the page has one dealt
+ * moment (the services as pinned chapters, two screens); nothing else moves because the page
+ * scrolled; no marquee, magnetic button, pointer follower or tilt; anything that keeps moving has a
+ * pause button; numbers only on the steps that happen in order; hover is the plain layer (pictures
+ * zoom inside their frames, buttons step and press, arrows move). Every claim is the site's own.
  */
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb35c]";
@@ -34,29 +32,12 @@ const bookHref = `mailto:${profile.email}?subject=${encodeURIComponent(`${traini
   "Hi Shajith,\n\nI'd like to book a free first session.\n\nStudent's grade:\nSubject:\nWhat's been hard:\nIn person or online:\n\nThanks.",
 )}`;
 
-const MARQUEE = ["AI receptionists", "Automation", "Websites", "Brand identity", "Voice agents", "Custom AI"];
-
-/** a headline whose lines rise into place the first time it scrolls into view */
-const RevealOnView = ({ lines, className }: { lines: ReactNode[]; className: string }) => {
-  const reduce = useReducedMotion();
-  return (
-    <h2 className={className}>
-      {lines.map((l, i) => (
-        <span key={i} className="block overflow-hidden pb-[0.06em]">
-          <motion.span
-            className="block"
-            initial={reduce ? { opacity: 0 } : { transform: "translateY(105%)" }}
-            whileInView={reduce ? { opacity: 1 } : { transform: "translateY(0%)" }}
-            viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-            transition={{ duration: reduce ? 0.3 : 1, ease: EASE_OUT, delay: i * 0.08 }}
-          >
-            {l}
-          </motion.span>
-        </span>
-      ))}
-    </h2>
-  );
-};
+/** a section heading in two parts, the second in the editorial italic */
+const Title = ({ a, b, className = h2 }: { a: string; b: string; className?: string }) => (
+  <h2 className={className}>
+    {a} <span className={`${serif} text-white/70`}>{b}</span>
+  </h2>
+);
 
 const ServicesPage = () => {
   const reduce = useReducedMotion();
@@ -131,34 +112,12 @@ const ServicesPage = () => {
         <Hero jump={jump} />
 
         <div className="bg-[#0a0a0b]">
-          {/* the band: what I build, pushed along by the scroll */}
-          <div className="border-y border-white/[0.06] py-6 sm:py-8">
-            <Marquee>
-              {MARQUEE.map((m, i) => (
-                <span key={m} className="flex items-center text-[2.4rem] font-medium tracking-[-0.04em] sm:text-[4.2rem]">
-                  <span className={i % 2 ? `${serif} text-white/45` : "text-white"}>{m}</span>
-                  <span className="mx-6 text-[#ffb35c] sm:mx-10" aria-hidden="true">
-                    ✳
-                  </span>
-                </span>
-              ))}
-            </Marquee>
-          </div>
-
           {/* proof first */}
           <section id="work" className={`${shell} scroll-mt-16 py-24 sm:py-32`}>
             <div className="mb-12 flex flex-wrap items-end justify-between gap-6 sm:mb-16">
               <div>
-                <p className={label}>(01) Selected work</p>
-                <RevealOnView
-                  className={`mt-3 ${h2}`}
-                  lines={[
-                    "Built end to end,",
-                    <span key="b" className={`${serif} text-white/70`}>
-                      by me.
-                    </span>,
-                  ]}
-                />
+                <p className={label}>Selected work</p>
+                <Title className={`mt-3 ${h2}`} a="Built end to end," b="by me." />
               </div>
               <p className="max-w-[38ch] text-[15px] leading-relaxed text-white/55">Each one with a recording of it in use and a write-up of how it works.</p>
             </div>
@@ -170,16 +129,8 @@ const ServicesPage = () => {
           <section id="process" className={`${shell} scroll-mt-16 py-24 sm:py-32`}>
             <div className="grid gap-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-20">
               <div className="lg:sticky lg:top-28 lg:self-start">
-                <p className={label}>(03) Process</p>
-                <RevealOnView
-                  className={`mt-3 ${h2}`}
-                  lines={[
-                    "How a project",
-                    <span key="r" className={`${serif} text-white/70`}>
-                      runs.
-                    </span>,
-                  ]}
-                />
+                <p className={label}>Process</p>
+                <Title className={`mt-3 ${h2}`} a="How a project" b="runs." />
                 <p className="mt-6 max-w-[34ch] text-[15px] leading-relaxed text-white/55">You know what you're getting and what it costs before anything is built.</p>
               </div>
               <Process />
@@ -189,7 +140,7 @@ const ServicesPage = () => {
           {/* who you'd be working with */}
           <section className="border-y border-white/[0.06]">
             <div className={`${shell} py-24 sm:py-32`}>
-              <p className={label}>(04) Who you'd work with</p>
+              <p className={label}>Who you'd work with</p>
               <p className="mt-8 max-w-[22ch] text-[2.1rem] font-medium leading-[1.08] tracking-[-0.035em] text-white sm:text-[3.6rem]">
                 The person you brief is the person who <span className={`${serif} text-[#ffb35c]`}>builds it.</span>
               </p>
@@ -212,7 +163,7 @@ const ServicesPage = () => {
           <section id="training" className={`${shell} scroll-mt-16 py-24 sm:py-28`}>
             <div className="grid gap-10 rounded-[28px] border border-white/[0.08] bg-[#111214] p-7 sm:p-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end">
               <div>
-                <p className={label}>(05) Also · {training.name}</p>
+                <p className={label}>Also · {training.name}</p>
                 <h2 className="mt-3 text-[1.9rem] font-medium leading-[1.05] tracking-[-0.035em] text-white sm:text-[2.6rem]">
                   1-on-1 tutoring, <span className={`${serif} text-white/70`}>first session free.</span>
                 </h2>
@@ -236,25 +187,17 @@ const ServicesPage = () => {
           {/* the close */}
           <section id="contact" className="scroll-mt-16 border-t border-white/[0.06]">
             <div className={`${shell} py-24 sm:py-32`}>
-              <p className={label}>(06) Contact</p>
-              <RevealOnView
-                className="mt-6 text-[3rem] font-medium leading-[0.95] tracking-[-0.05em] text-white sm:text-[6rem] lg:text-[8.5rem]"
-                lines={[
-                  "Let's build",
-                  <span key="y" className={`${serif} text-[#ffb35c]`}>
-                    yours.
-                  </span>,
-                ]}
-              />
+              <p className={label}>Contact</p>
+              <h2 className="mt-6 text-[3rem] font-medium leading-[0.95] tracking-[-0.05em] text-white sm:text-[5.5rem] lg:text-[7.5rem]">
+                Let's build <span className={`${serif} text-[#ffb35c]`}>yours.</span>
+              </h2>
               <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
                 <div>
                   <p className="max-w-[40ch] text-base leading-relaxed text-white/65 sm:text-lg">Pick what you're interested in and add a line or two about your business. It opens in your email, addressed to me, and I reply myself.</p>
                   <div className="mt-8">
-                    <Magnetic strength={0.25}>
-                      <a href={`mailto:${profile.email}`} className={`inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/20 px-5 text-[15px] text-white transition-colors hover:border-[#ffb35c] hover:text-[#ffb35c] ${focusRing}`}>
-                        <Mail className="h-4 w-4" aria-hidden="true" /> {profile.email}
-                      </a>
-                    </Magnetic>
+                    <a href={`mailto:${profile.email}`} className={`inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/20 px-5 text-[15px] text-white transition-[border-color,color,transform] duration-150 hover:-translate-y-px hover:border-[#ffb35c] hover:text-[#ffb35c] active:translate-y-0 active:scale-[0.97] ${focusRing}`}>
+                      <Mail className="h-4 w-4" aria-hidden="true" /> {profile.email}
+                    </a>
                   </div>
                   <ul className="mt-6 flex gap-6 text-sm">
                     {[
