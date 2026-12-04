@@ -39,6 +39,7 @@ export default {
           tint: "rgb(var(--svc-accent-tint) / <alpha-value>)",
           ink: "rgb(var(--svc-ink) / <alpha-value>)",
           device: "rgb(var(--svc-device) / <alpha-value>)",
+          navy: "rgb(var(--svc-navy) / <alpha-value>)",
           success: "rgb(var(--svc-success) / <alpha-value>)",
         },
         border: "hsl(var(--border))",
