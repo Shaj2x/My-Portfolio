@@ -66,25 +66,25 @@ export const WorkList = () => {
 
   return (
     <div onMouseMove={desktop ? onMove : undefined} onMouseLeave={() => setActive(null)}>
-      <ul className="border-t border-white/10">
+      <ul className="border-t border-svc-border">
         {WORK.map((w, i) => {
           const external = w.href.startsWith("http");
           const body = (
             <>
               {!desktop && (
-                <div className="mb-5 aspect-[16/10] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111214]">
+                <div className="mb-5 aspect-[16/10] overflow-hidden rounded-2xl border border-svc-border bg-svc-surface">
                   <Media name={w.media} title={w.title} still={reduce} />
                 </div>
               )}
               <div className="grid items-baseline gap-x-8 gap-y-3 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)_auto]">
-                <h3 className="flex items-baseline gap-4 text-[2.2rem] font-medium leading-none tracking-[-0.045em] text-white transition-[color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] sm:text-[3.6rem] lg:group-hover:translate-x-3">
-                  <span className="font-mono text-xs tracking-normal text-white/35">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="flex items-baseline gap-4 font-condensed text-[2.8rem] font-black uppercase leading-none text-svc-text transition-[color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:text-svc-accent sm:text-[4.2rem] lg:group-hover:translate-x-3">
+                  <span className="text-[13px] font-semibold tracking-normal text-svc-accent">{String(i + 1).padStart(2, "0")}</span>
                   {w.title}
                 </h3>
-                <p className="max-w-[48ch] text-[15px] leading-relaxed text-white/60">{w.text}</p>
-                <div className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-white/45 lg:flex-col lg:items-end">
+                <p className="max-w-[48ch] text-[17px] leading-[1.6] text-svc-secondary">{w.text}</p>
+                <div className="flex items-center gap-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-svc-muted lg:flex-col lg:items-end">
                   <span>{w.kind}</span>
-                  <span className="inline-flex items-center gap-1.5 text-[#ffb35c]">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-svc-accent">
                     {external ? "Live site" : "Case study"} <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
                   </span>
                 </div>
@@ -92,7 +92,7 @@ export const WorkList = () => {
             </>
           );
           const cls =
-            "group block border-b border-white/10 py-9 transition-colors duration-300 hover:bg-white/[0.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb35c] sm:py-12";
+            "group block border-b border-svc-border py-8 transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-svc-accent sm:py-10";
           return (
             <li key={w.title} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)}>
               {external ? (
@@ -116,7 +116,7 @@ export const WorkList = () => {
             {active !== null && (
               <motion.div
                 key="preview"
-                className="relative h-full w-full overflow-hidden rounded-2xl border border-white/15 bg-[#111214] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]"
+                className="relative h-full w-full overflow-hidden rounded-2xl border border-svc-border bg-svc-surface shadow-svc-lift"
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}

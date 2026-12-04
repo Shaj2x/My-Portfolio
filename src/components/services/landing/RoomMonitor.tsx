@@ -60,8 +60,8 @@ export const RoomMonitor = () => {
 
   return (
     <div className="relative mx-auto w-full max-w-[1040px]">
-      <div className="relative rounded-[18px] bg-[#111114] p-[10px] shadow-[0_40px_80px_-30px_rgba(20,30,120,0.45)] sm:p-[14px]">
-        <div className="group relative aspect-[16/10] overflow-hidden rounded-[8px] bg-[#0d0e11]">
+      <div className="relative rounded-[18px] border border-svc-border bg-svc-surface p-[10px] shadow-svc-lift sm:p-[14px]">
+        <div className="group relative aspect-[16/10] overflow-hidden rounded-[8px] bg-svc-tint">
           <div
             ref={ref}
             onPointerDown={onDown}
@@ -71,28 +71,28 @@ export const RoomMonitor = () => {
           />
           {/* the hint: always on, so nobody misses that the screen is the way in */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-3 sm:p-5">
-            <span className="inline-flex items-center gap-3 whitespace-nowrap rounded-full bg-[#111114]/85 px-4 py-2 font-archivo text-[11px] font-medium text-white backdrop-blur-md sm:text-[14px]">
+            <span className="inline-flex items-center gap-3 whitespace-nowrap rounded-full bg-svc-surface/90 px-4 py-2 text-[12px] font-medium text-svc-text shadow-svc-card backdrop-blur-md sm:text-[14px]">
               {fine && (
                 <>
                   <span className={`inline-flex items-center gap-1.5 transition-opacity ${dragged ? "opacity-60" : ""}`}>
-                    <Hand className="h-4 w-4 text-[#8fa0ff]" aria-hidden="true" /> Drag to look around
+                    <Hand className="h-4 w-4 text-svc-accent" aria-hidden="true" /> Drag to look around
                   </span>
-                  <span className="h-3 w-px bg-white/25" aria-hidden="true" />
+                  <span className="h-3 w-px bg-svc-border" aria-hidden="true" />
                 </>
               )}
               <span className="inline-flex items-center gap-1.5">
-                <MousePointerClick className="h-4 w-4 text-[#8fa0ff]" aria-hidden="true" /> {fine ? "Click to step inside" : "Tap to step inside"}
+                <MousePointerClick className="h-4 w-4 text-svc-accent" aria-hidden="true" /> {fine ? "Click to step inside" : "Tap to step inside"}
               </span>
             </span>
           </div>
           {/* a live tag in the corner */}
-          <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#111114]/80 px-2.5 py-1 font-archivo text-[11px] font-medium text-white sm:left-5 sm:top-5" aria-hidden="true">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" /> Live 3D · my actual room
+          <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-svc-surface/90 px-2.5 py-1 text-[12px] font-medium text-svc-text sm:left-5 sm:top-5" aria-hidden="true">
+            <span className="h-1.5 w-1.5 rounded-full bg-svc-success" /> Live 3D · my actual room
           </span>
         </div>
       </div>
-      <div className="mx-auto h-10 w-[13%] bg-gradient-to-b from-[#26262b] to-[#17171a] sm:h-14" aria-hidden="true" />
-      <div className="mx-auto h-3 w-[30%] rounded-t-[6px] bg-[#1b1b1f]" aria-hidden="true" />
+      <div className="mx-auto h-10 w-[13%] bg-gradient-to-b from-svc-border to-svc-surface sm:h-14" aria-hidden="true" />
+      <div className="mx-auto h-3 w-[30%] rounded-t-[6px] border border-b-0 border-svc-border bg-svc-surface" aria-hidden="true" />
     </div>
   );
 };

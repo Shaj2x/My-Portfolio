@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "fr
 import { services } from "@/data/portfolio";
 import { AutomationLanes, BrandKit, CustomAI, ReceptionistCall, VoiceAgent, WebsiteBuild } from "@/components/services/ServiceDemos";
 import { useMedia } from "./motion";
+import { accentWord, eyebrow, h2, tag } from "./ui";
 
 /*
  * The six services as a pinned, sideways track: on a wide screen the section holds still while the
@@ -15,25 +16,37 @@ const DEMOS: ReactNode[] = [<ReceptionistCall key="r" compact />, <AutomationLan
 
 const Panel = ({ i, wide }: { i: number; wide: boolean }) => {
   const s = services[i];
+  // the receptionist is the page's one dark moment: its demo sits on a phone screen
+  const phone = i === 0;
   return (
-    <article className={`flex min-w-0 shrink-0 flex-col rounded-[28px] border border-white/[0.08] bg-[#111214] p-6 sm:p-9 ${wide ? "h-[min(70vh,620px)] w-[min(78vw,1080px)]" : "w-full"}`}>
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="font-editorial text-[4.5rem] italic leading-none text-[#ffb35c] sm:text-[6rem]">{String(i + 1).padStart(2, "0")}</span>
-        <span className="hidden font-mono text-[11px] uppercase tracking-[0.16em] text-white/40 sm:inline">{s.tags.slice(0, 2).join(" · ")}</span>
-      </div>
-      <div className={`mt-6 grid min-w-0 flex-1 gap-8 ${wide ? "grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-center" : ""}`}>
+    <article
+      className={`flex min-w-0 shrink-0 flex-col rounded-[20px] border border-svc-border bg-svc-surface p-6 shadow-svc-card transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-svc-lift motion-reduce:hover:translate-y-0 sm:p-9 ${
+        wide ? "h-[min(72vh,620px)] w-[min(80vw,1040px)]" : "w-full"
+      }`}
+    >
+      <div className={`grid min-w-0 flex-1 gap-8 ${wide ? "grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-center" : ""}`}>
         <div className="min-w-0">
-          <h3 className="text-[1.9rem] font-medium leading-[1.05] tracking-[-0.035em] text-white sm:text-[2.6rem]">{s.title}</h3>
-          <p className="mt-4 max-w-[42ch] text-base leading-relaxed text-white/65">{s.description}</p>
+          <span className="font-condensed block text-[5rem] font-black leading-[0.8] text-svc-accent sm:text-[7rem]">{String(i + 1).padStart(2, "0")}</span>
+          <h3 className="mt-6 text-[1.9rem] font-bold leading-[1.08] tracking-[-0.02em] text-svc-text sm:text-[2.4rem]">{s.title}</h3>
+          <p className="mt-4 max-w-[42ch] text-[17px] leading-[1.6] text-svc-secondary">{s.description}</p>
           <ul className="mt-6 flex flex-wrap gap-2">
             {s.tags.map((t) => (
-              <li key={t} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-white/70">
+              <li key={t} className={tag}>
                 {t}
               </li>
             ))}
           </ul>
         </div>
-        <div className="min-h-[280px] min-w-0 overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0a0a0b] p-3 sm:p-5">{DEMOS[i]}</div>
+        {phone ? (
+          <div className="mx-auto w-full max-w-[380px] rounded-[40px] bg-svc-ink p-2.5 shadow-svc-lift">
+            <div className="relative overflow-hidden rounded-[32px] bg-svc-ink pt-6">
+              <span className="absolute left-1/2 top-2 h-1.5 w-20 -translate-x-1/2 rounded-full bg-white/15" aria-hidden="true" />
+              {DEMOS[i]}
+            </div>
+          </div>
+        ) : (
+          <div className="min-h-[280px] min-w-0 overflow-hidden rounded-2xl border border-svc-border bg-svc-bg p-3 sm:p-5">{DEMOS[i]}</div>
+        )}
       </div>
     </article>
   );
@@ -67,19 +80,19 @@ export const ServicesTrack = () => {
   const heading = (
     <div className="flex flex-wrap items-end justify-between gap-6">
       <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/45">(02) Services</p>
-        <h2 className="mt-3 text-[2.2rem] font-medium leading-[1] tracking-[-0.04em] text-white sm:text-[3.4rem]">
-          Six things I set up <span className="font-editorial font-normal italic text-white/70">for you</span>
+        <p className={eyebrow}>(02) Services</p>
+        <h2 className={`mt-4 ${h2}`}>
+          Six things I set up <span className={accentWord}>for you</span>
         </h2>
       </div>
-      {pinned && <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/40">Keep scrolling →</p>}
+      {pinned && <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-svc-muted">Keep scrolling →</p>}
     </div>
   );
 
   if (!pinned) {
     return (
-      <section id="build" className="scroll-mt-16 px-5 py-24 sm:px-10">
-        <div className="mx-auto max-w-[1320px]">
+      <section id="build" className="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
+        <div className="mx-auto max-w-[1200px]">
           {heading}
           <div className="mt-12 grid gap-5">
             {services.map((_, i) => (
@@ -93,16 +106,16 @@ export const ServicesTrack = () => {
 
   return (
     <section id="build" ref={section} className="relative scroll-mt-0" style={{ height: `calc(100vh + ${distance}px)` }}>
-      <div className="sticky top-0 flex h-screen flex-col justify-center gap-10 overflow-hidden">
-        <div className="mx-auto w-full max-w-[1320px] px-10">{heading}</div>
-        <motion.div ref={track} className="flex w-max gap-6 pl-[max(2.5rem,calc((100vw-1320px)/2+2.5rem))] pr-[10vw]" style={{ x }}>
+      <div className="sticky top-0 flex h-screen flex-col justify-center gap-8 overflow-hidden pt-16">
+        <div className="mx-auto w-full max-w-[1200px] px-8">{heading}</div>
+        <motion.div ref={track} className="flex w-max gap-6 pl-[max(2rem,calc((100vw-1200px)/2+2rem))] pr-[10vw]" style={{ x }}>
           {services.map((_, i) => (
             <Panel key={i} i={i} wide />
           ))}
         </motion.div>
-        <div className="mx-auto h-px w-full max-w-[1320px] px-10">
-          <div className="h-px w-full bg-white/10">
-            <motion.div className="h-px w-full origin-left bg-[#ffb35c]" style={{ scaleX: smooth }} />
+        <div className="mx-auto h-px w-full max-w-[1200px] px-8">
+          <div className="h-px w-full bg-svc-border">
+            <motion.div className="h-px w-full origin-left bg-svc-accent" style={{ scaleX: smooth }} />
           </div>
         </div>
       </div>

@@ -129,7 +129,7 @@ export const Silk = () => {
   }, [reduce]);
 
   return (
-    <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,#f7f6f4_0%,#ebe8e4_35%,#fbfaf8_55%,#e7e4df_80%,#f5f3f0_100%)]" aria-hidden="true">
+    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-svc-surface via-svc-bg to-svc-border" aria-hidden="true">
       <canvas ref={ref} className="h-full w-full" />
     </div>
   );

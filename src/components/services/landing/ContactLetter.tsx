@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { profile } from "@/data/portfolio";
+import { btnPrimary, card, focusRing } from "./ui";
 
 /*
  * The brief as a note you finish: a few short sentences to me with blanks to fill (your name, your
@@ -11,7 +12,7 @@ import { profile } from "@/data/portfolio";
 const NEEDS = ["an AI receptionist", "a website", "automating admin", "a voice agent", "a brand", "something custom"];
 
 const blank =
-  "mx-1 inline-block min-w-[9ch] border-0 border-b-2 border-dashed border-[#ffb35c]/60 bg-transparent px-1 pb-0.5 text-[#ffb35c] placeholder:text-white/35 outline-none transition-colors focus:border-solid focus:border-[#ffb35c]";
+  "mx-1 inline-block min-w-[9ch] border-0 border-b-2 border-svc-border bg-transparent px-1 pb-0.5 font-semibold text-svc-accent placeholder:font-normal placeholder:text-svc-muted outline-none transition-colors focus:border-svc-accent";
 
 export const ContactLetter = () => {
   const [name, setName] = useState("");
@@ -47,8 +48,8 @@ export const ContactLetter = () => {
   };
 
   return (
-    <div className="rounded-[28px] border border-white/[0.08] bg-[#111214] p-6 sm:p-10">
-      <div className="text-[1.25rem] leading-[2.1] text-white/85 sm:text-[1.6rem] sm:leading-[2]">
+    <div className={`${card} p-6 sm:p-10`}>
+      <div className="text-[1.25rem] leading-[2.1] text-svc-text sm:text-[1.5rem] sm:leading-[2]">
         <p>Hi Shajith,</p>
         <p className="mt-2">
           I'm
@@ -67,8 +68,8 @@ export const ContactLetter = () => {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setNeeds((xs) => (on ? xs.filter((x) => x !== n) : [...xs, n]))}
-                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 text-[15px] leading-none transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb35c] ${
-                    on ? "border-[#ffb35c] bg-[#ffb35c] text-[#1a0f04]" : "border-white/15 text-white/75 hover:border-white/40 hover:text-white"
+                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 text-[15px] font-medium leading-none transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] ${focusRing} ${
+                    on ? "border-svc-accent bg-svc-accent text-white" : "border-svc-border bg-svc-surface text-svc-secondary hover:border-svc-accent/50 hover:text-svc-accent"
                   }`}
                 >
                   {on && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -81,7 +82,7 @@ export const ContactLetter = () => {
         <label className="mt-4 block">
           <span>The short version:</span>
           <textarea
-            className="mt-2 block min-h-[84px] w-full resize-y rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-base leading-relaxed text-white placeholder:text-white/35 outline-none transition-colors focus:border-[#ffb35c]/70"
+            className="mt-2 block min-h-[84px] w-full resize-y rounded-xl border border-svc-border bg-svc-bg px-4 py-3 text-base leading-[1.6] text-svc-text placeholder:text-svc-muted outline-none transition-colors focus:border-svc-accent"
             value={more}
             onChange={(e) => setMore(e.target.value)}
             placeholder="We miss calls after 5 and lose bookings. Ideally live in a month."
@@ -89,24 +90,24 @@ export const ContactLetter = () => {
         </label>
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-white/[0.08] pt-6">
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-svc-border pt-6">
         <a
           href={gmail}
           target="_blank"
           rel="noopener noreferrer"
-          className="group inline-flex min-h-[52px] items-center gap-3 rounded-full bg-[#ffb35c] py-1.5 pl-6 pr-1.5 text-[15px] font-semibold text-[#1a0f04] transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#ffc67f] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffb35c]"
+          className={`group ${btnPrimary} min-h-[52px] pr-2`}
         >
           Send it with Gmail
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-[#1a0f04] text-[#ffb35c] transition-transform duration-200 group-hover:rotate-45">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-white/15 transition-transform duration-200 group-hover:rotate-45">
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </span>
         </a>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-white/70">
-          <a href={mailto} className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb35c]">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] font-medium text-svc-secondary">
+          <a href={mailto} className={`inline-flex min-h-[44px] items-center underline-offset-4 hover:text-svc-accent hover:underline ${focusRing}`}>
             or use your email app
           </a>
-          <button type="button" onClick={copy} className="inline-flex min-h-[44px] items-center gap-1.5 underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb35c]">
-            {copied ? <Check className="h-4 w-4 text-[#ffb35c]" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+          <button type="button" onClick={copy} className={`inline-flex min-h-[44px] items-center gap-1.5 underline-offset-4 hover:text-svc-accent hover:underline ${focusRing}`}>
+            {copied ? <Check className="h-4 w-4 text-svc-accent" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
             {copied ? "Copied" : profile.email}
           </button>
         </div>
