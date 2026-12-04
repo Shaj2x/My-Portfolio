@@ -221,8 +221,8 @@ const ServicesPage = () => {
         </section>
 
         {/* tutoring: a different audience. The pitch on the left, its own site live on the right */}
-        <section id="training" className={`${shell} ${section} scroll-mt-20`}>
-          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-10">
+        <section id="training" className={`mx-auto w-full max-w-[1560px] px-5 sm:px-8 ${section} scroll-mt-20`}>
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(340px,4fr)_minmax(0,9fr)] lg:gap-8">
             <div className={`${card} p-7 sm:p-10`}>
               <p className={eyebrow}>(05) Also · {training.name}</p>
               <h2 className="font-condensed mt-4 text-[2.6rem] font-black uppercase leading-[0.92] text-svc-text sm:text-[3.4rem]">
