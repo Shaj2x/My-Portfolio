@@ -33,29 +33,42 @@ const bookHref = `mailto:${profile.email}?subject=${encodeURIComponent(`${traini
 )}`;
 
 
-/** a headline whose lines rise into place the first time it scrolls into view */
+/**
+ * a headline whose lines rise into place the first time it scrolls into view. The heading itself is
+ * what's watched: each line starts hidden below its own mask, where it can never be "in view" itself.
+ */
 const RevealOnView = ({ lines, className }: { lines: ReactNode[]; className: string }) => {
   const reduce = useReducedMotion();
   return (
-    <h2 className={className}>
+    <motion.h2 className={className} initial="hidden" whileInView="shown" viewport={{ once: true, margin: "0px 0px -10% 0px" }}>
       {lines.map((l, i) => (
         <span key={i} className="block overflow-hidden pb-[0.06em]">
           <motion.span
             className="block"
-            initial={reduce ? { opacity: 0 } : { transform: "translateY(105%)" }}
-            whileInView={reduce ? { opacity: 1 } : { transform: "translateY(0%)" }}
-            viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+            variants={{
+              hidden: reduce ? { opacity: 0 } : { transform: "translateY(105%)" },
+              shown: reduce ? { opacity: 1 } : { transform: "translateY(0%)" },
+            }}
             transition={{ duration: reduce ? 0.3 : 1, ease: EASE_OUT, delay: i * 0.08 }}
           >
             {l}
           </motion.span>
         </span>
       ))}
-    </h2>
+    </motion.h2>
   );
 };
 
 const MARQUEE = ["AI receptionists", "Automation", "Websites", "Brand identity", "Voice agents", "Custom AI"];
+/** the band sets each service in its own typeface, sized so they all read about the same height */
+const MARQUEE_TYPE = [
+  "font-condensed font-black uppercase text-[2.8rem] sm:text-[4.6rem]",
+  "font-editorial italic text-[2.9rem] sm:text-[4.8rem]",
+  "font-sans font-bold tracking-[-0.04em] text-[2.3rem] sm:text-[3.8rem]",
+  "font-mono font-medium uppercase tracking-[-0.02em] text-[1.9rem] sm:text-[3.1rem]",
+  "font-['Caveat'] font-bold text-[3rem] sm:text-[5rem]",
+  "font-black uppercase tracking-[-0.02em] text-[2.1rem] sm:text-[3.5rem] [font-stretch:125%] [font-variation-settings:'wdth'_125]",
+];
 
 const ServicesPage = () => {
   const reduce = useReducedMotion();
@@ -130,12 +143,12 @@ const ServicesPage = () => {
         <Hero />
 
         {/* the band: what I build, pushed along by the scroll; it loops for ever */}
-        <div className="border-y border-svc-border bg-svc-surface py-5 sm:py-7">
+        <div className="bg-svc-navy py-6 sm:py-8">
           <Marquee>
             {MARQUEE.map((m, i) => (
-              <span key={m} className="font-condensed flex items-center text-[2.6rem] font-black uppercase leading-none sm:text-[4.4rem]">
-                <span className={i % 2 ? "text-svc-accent" : "text-svc-text"}>{m}</span>
-                <span className="mx-6 text-[0.6em] text-svc-accent sm:mx-10" aria-hidden="true">
+              <span key={m} className="flex items-center leading-none text-svc-bg">
+                <span className={MARQUEE_TYPE[i]}>{m}</span>
+                <span className="mx-6 text-[1.6rem] text-svc-bg/50 sm:mx-10 sm:text-[2.6rem]" aria-hidden="true">
                   ✳
                 </span>
               </span>
@@ -166,7 +179,7 @@ const ServicesPage = () => {
 
         <ServicesTrack />
 
-        <section id="process" className={`${shell} ${section} scroll-mt-20`}>
+        <section id="process" className={`${shell} scroll-mt-20 pb-20 pt-14 sm:pb-28 sm:pt-20`}>
           <div className="grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <p className={eyebrow}>(03) Process</p>

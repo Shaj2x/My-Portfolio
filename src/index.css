@@ -132,6 +132,8 @@
     --svc-ink: 13 14 17;
     /* the monitor around the 3D room: a deep navy, so it stands off the light blue */
     --svc-device: 28 33 56;
+    /* the services band: a deep blue, with light text */
+    --svc-navy: 15 24 92;
     --svc-success: 22 163 74;
   }
 

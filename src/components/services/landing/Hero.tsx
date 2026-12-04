@@ -79,13 +79,13 @@ export const Hero = () => {
               </span>
             ))}
           </motion.div>
-          <h1 className="font-condensed relative isolate mx-auto mt-5 w-fit text-[21vw] font-black uppercase leading-[0.84] tracking-[-0.01em] sm:text-[9rem] lg:text-[10.5rem]">
+          <h1 className="font-condensed relative isolate mx-auto mt-5 w-fit text-[17vw] font-black uppercase leading-[0.84] tracking-[-0.01em] sm:text-[9rem] lg:text-[10.5rem]">
             <Halo className="-inset-x-12 -inset-y-6" />
             <motion.span className="block" {...rise(0.06)}>
-              Always
+              Shajith&rsquo;s
             </motion.span>
             <motion.span className="block text-svc-accent" {...rise(0.12)}>
-              answered
+              Studio
             </motion.span>
             <span className="sr-only">: AI receptionists and websites for small businesses, by Shajith Sasikumar in Toronto, Ontario.</span>
           </h1>
