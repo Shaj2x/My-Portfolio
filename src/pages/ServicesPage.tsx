@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Github, Linkedin, Mail, Phone } from "lucide-react";
 import { profile, training } from "@/data/portfolio";
-import { StartProject } from "@/components/ServicesShowcase";
+import { ContactLetter } from "@/components/services/landing/ContactLetter";
+import { LiveSite } from "@/components/services/landing/LiveSite";
 import { Hero } from "@/components/services/landing/Hero";
 import { WorkList } from "@/components/services/landing/WorkList";
 import { ServicesTrack } from "@/components/services/landing/ServicesTrack";
@@ -193,76 +194,58 @@ const ServicesPage = () => {
             </div>
           </section>
 
-          {/* tutoring: a different audience, a quieter section */}
+          {/* tutoring: a different audience. The pitch on the left, its own site live on the right */}
           <section id="training" className={`${shell} scroll-mt-16 py-24 sm:py-28`}>
-            <div className="grid gap-10 rounded-[28px] border border-white/[0.08] bg-[#111214] p-7 sm:p-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end">
-              <div>
+            <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+              <div className="rounded-[28px] border border-white/[0.08] bg-[#111214] p-7 sm:p-10">
                 <p className={label}>(05) Also · {training.name}</p>
-                <h2 className="mt-3 text-[1.9rem] font-medium leading-[1.05] tracking-[-0.035em] text-white sm:text-[2.6rem]">
+                <h2 className="mt-3 text-[1.9rem] font-medium leading-[1.05] tracking-[-0.035em] text-white sm:text-[2.4rem]">
                   1-on-1 tutoring, <span className={`${serif} text-white/70`}>first session free.</span>
                 </h2>
-                <p className="mt-5 max-w-[52ch] text-[15px] leading-relaxed text-white/60">{training.intro}</p>
-                <p className="mt-4 text-sm text-white/45">{training.subjects.map((s) => s.name).join(" · ")}</p>
+                <p className="mt-5 text-[15px] leading-relaxed text-white/70">{training.intro}</p>
+                <p className="mt-4 text-sm leading-relaxed text-white/55">{training.subjects.map((s) => s.name).join(" · ")}</p>
+                <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <a href={bookHref} className={`inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/20 px-5 text-sm font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/[0.06] ${focusRing}`}>
+                    <Mail className="h-4 w-4" aria-hidden="true" /> Book a free session
+                  </a>
+                  <a href={`tel:${training.tel}`} className={`inline-flex min-h-[44px] items-center gap-2 text-sm text-white/75 transition-colors hover:text-white ${focusRing}`}>
+                    <Phone className="h-4 w-4" aria-hidden="true" /> {training.phone}
+                  </a>
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-3 lg:justify-end">
-                <a href={bookHref} className={`inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/20 px-5 text-sm font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/[0.06] ${focusRing}`}>
-                  <Mail className="h-4 w-4" aria-hidden="true" /> Book a free session
-                </a>
-                <a href={`tel:${training.tel}`} className={`inline-flex min-h-[44px] items-center gap-2 text-sm text-white/70 transition-colors hover:text-white ${focusRing}`}>
-                  <Phone className="h-4 w-4" aria-hidden="true" /> {training.phone}
-                </a>
-                <a href={training.site} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-[44px] items-center gap-1.5 text-sm text-white/50 transition-colors hover:text-white ${focusRing}`}>
-                  Website <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
+              {/* the tutoring site itself, live: scroll and click around in it */}
+              <LiveSite url={training.site} title={`${training.name} website, live preview`} />
             </div>
           </section>
 
-          {/* the close */}
+          {/* the close: a note to finish and send */}
           <section id="contact" className="scroll-mt-16 border-t border-white/[0.06]">
-            <div className={`${shell} py-24 sm:py-32`}>
-              <p className={label}>(06) Contact</p>
-              <RevealOnView
-                className="mt-6 text-[3rem] font-medium leading-[0.95] tracking-[-0.05em] text-white sm:text-[6rem] lg:text-[8.5rem]"
-                lines={[
-                  "Let's build",
-                  <span key="y" className={`${serif} text-[#ffb35c]`}>
-                    yours.
-                  </span>,
-                ]}
-              />
-              <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-                <div>
-                  <p className="max-w-[40ch] text-base leading-relaxed text-white/65 sm:text-lg">Pick what you're interested in and add a line or two about your business. It opens in your email, addressed to me, and I reply myself.</p>
-                  <div className="mt-8">
-                    <Magnetic strength={0.25}>
-                      <a href={`mailto:${profile.email}`} className={`inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/20 px-5 text-[15px] text-white transition-colors hover:border-[#ffb35c] hover:text-[#ffb35c] ${focusRing}`}>
-                        <Mail className="h-4 w-4" aria-hidden="true" /> {profile.email}
+            <div className={`${shell} grid gap-12 py-24 sm:py-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16`}>
+              <div>
+                <p className={label}>(06) Contact</p>
+                <h2 className="mt-3 text-[2.2rem] font-medium leading-[1.02] tracking-[-0.04em] text-white sm:text-[3.2rem]">Fill in the blanks.</h2>
+                <p className="mt-5 max-w-[36ch] text-base leading-relaxed text-white/65">Finish the note and send it. It opens already written in your email, and I reply myself.</p>
+                <ul className="mt-8 flex gap-6 text-sm">
+                  {[
+                    { href: profile.linkedin, icon: Linkedin, l: "LinkedIn" },
+                    { href: profile.github, icon: Github, l: "GitHub" },
+                  ].map((c) => (
+                    <li key={c.l}>
+                      <a href={c.href} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-[44px] items-center gap-2 text-white/65 transition-colors hover:text-white ${focusRing}`}>
+                        <c.icon className="h-4 w-4" aria-hidden="true" /> {c.l}
                       </a>
-                    </Magnetic>
-                  </div>
-                  <ul className="mt-6 flex gap-6 text-sm">
-                    {[
-                      { href: profile.linkedin, icon: Linkedin, l: "LinkedIn" },
-                      { href: profile.github, icon: Github, l: "GitHub" },
-                    ].map((c) => (
-                      <li key={c.l}>
-                        <a href={c.href} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-[44px] items-center gap-2 text-white/60 transition-colors hover:text-white ${focusRing}`}>
-                          <c.icon className="h-4 w-4" aria-hidden="true" /> {c.l}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <StartProject id={formId} variant="page" />
+                    </li>
+                  ))}
+                </ul>
               </div>
+              <ContactLetter />
             </div>
           </section>
         </div>
       </main>
 
       <footer className="relative z-10 border-t border-white/[0.06] bg-[#0a0a0b]">
-        <div className={`${shell} flex flex-wrap items-center justify-between gap-3 py-6 font-mono text-[11px] uppercase tracking-[0.14em] text-white/40`}>
+        <div className={`${shell} flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-white/55`}>
           <p>Shajith Sasikumar · Toronto, Ontario · {new Date().getFullYear()}</p>
           <Link to="/" className={`inline-flex min-h-[44px] items-center rounded-sm transition-colors hover:text-white ${focusRing}`}>
             Back to the 3D room

@@ -184,10 +184,10 @@ export const services: Service[] = [
   },
 ];
 
-/** 1-on-1 tutoring and mentorship, through ABA Tutoring (from its own site, abatutoring.lovable.app) */
+/** 1-on-1 tutoring and mentorship, through ABA Tutoring (its site: abatutoring.com) */
 export const training = {
   name: "ABA Tutoring",
-  site: "https://abatutoring.lovable.app",
+  site: "https://www.abatutoring.com",
   phone: "(437) 422-3308",
   tel: "+14374223308",
   intro: "I run a small crew of tutors covering K-12, in person or online. You'll be matched with whoever specializes in what you need, and your first session is free.",
