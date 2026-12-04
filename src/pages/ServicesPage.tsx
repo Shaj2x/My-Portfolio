@@ -17,7 +17,7 @@ import { accentWord, body, btnPrimary, btnSecondary, card, eyebrow, focusRing, h
  * What I build, for the small businesses I build it for: the services landing page. Clicking the
  * desk chair in the 3D room sits you down here, so the first screen is the desk seen from the chair
  * The whole page is one light theme built from its hero: paper, white cards, ink and one electric
- * blue, in Archivo (its condensed black cut for headings). The one dark moment is the AI
+ * blue, in Archivo, with section titles in Unbounded (the hero keeps Archivo's condensed black cut). The one dark moment is the AI
  * receptionist taking a call, shown on a phone screen in the services track.
  *
  * Its moments, one per section and each about the thing it sells: the clock headline and a live
@@ -225,7 +225,7 @@ const ServicesPage = () => {
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(340px,4fr)_minmax(0,9fr)] lg:gap-8">
             <div className={`${card} p-7 sm:p-10`}>
               <p className={eyebrow}>(05) Also · {training.name}</p>
-              <h2 className="font-condensed mt-4 text-[2.6rem] font-black uppercase leading-[0.92] text-svc-text sm:text-[3.4rem]">
+              <h2 className="font-unbounded mt-4 text-[1.9rem] font-bold leading-[1.08] tracking-[-0.03em] text-svc-text sm:text-[2.4rem]">
                 1-on-1 tutoring, <span className={accentWord}>first session free.</span>
               </h2>
               <p className={`mt-5 ${body}`}>{training.intro}</p>
