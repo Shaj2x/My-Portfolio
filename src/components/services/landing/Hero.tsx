@@ -4,10 +4,11 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { RoomMonitor } from "./RoomMonitor";
 import { ShootingStars } from "./ShootingStars";
+import { Silk } from "./Silk";
 import { EASE_OUT } from "./motion";
 
 /*
- * The first screen: warm paper, ink and one electric cobalt, in one typeface (Archivo, its
+ * The first screen: white silk, ink and one electric cobalt, in one typeface (Archivo, its
  * extra-condensed black cut for the headline). Behind the monitor, thin signal rings spread out
  * from the screen, as if it's ringing: the page sells a phone that always gets answered. The monitor
  * runs the real 3D room: drag to look around, click to step in, and a button under it says the same.
@@ -21,9 +22,9 @@ const INK = "#111114";
 const CONDENSED = { fontStretch: "62%", fontVariationSettings: '"wdth" 62' } as const;
 
 /** thin rings spreading from behind the monitor; the outer one breathes slowly */
-/** a soft patch of the page's own colour behind something, so the rings and stars fade out behind it */
+/** a soft patch of light behind something, so the rings and stars fade out behind it (on the silk it reads as a glow) */
 const Halo = ({ className = "-inset-x-10 -inset-y-6", blur = "blur-xl" }: { className?: string; blur?: string }) => (
-  <span className={`pointer-events-none absolute -z-10 rounded-[48px] bg-[#efece6] ${blur} ${className}`} aria-hidden="true" />
+  <span className={`pointer-events-none absolute -z-10 rounded-[48px] bg-[#faf9f7]/90 ${blur} ${className}`} aria-hidden="true" />
 );
 
 const SignalRings = () => {
@@ -68,7 +69,8 @@ export const Hero = ({ jump }: { jump: (id: string) => (e: MouseEvent) => void }
   const tag = "inline-block whitespace-nowrap rounded-full border px-4 py-2 font-archivo text-[13px] font-medium sm:text-[15px]";
 
   return (
-    <section className="relative overflow-hidden bg-[#efece6] font-archivo" style={{ color: INK }}>
+    <section className="relative overflow-hidden bg-[#f3f1ee] font-archivo" style={{ color: INK }}>
+      <Silk />
       <SignalRings />
       <ShootingStars color={COBALT} />
 
