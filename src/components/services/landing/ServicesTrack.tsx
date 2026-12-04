@@ -17,18 +17,16 @@ const DEMOS: ReactNode[] = [<ReceptionistCall key="r" compact />, <AutomationLan
 
 const Heading = () => (
   <div>
-    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/45">Services</p>
-    <h2 className="mt-3 text-[2.2rem] font-medium leading-[1] tracking-[-0.04em] text-white sm:text-[3.2rem]">
-      What I set up <span className="font-editorial font-normal italic text-white/70">for you</span>
-    </h2>
+    <p className="text-[13px] font-medium text-[#a3a3a3]">Six services</p>
+    <h2 className="mt-3 text-[1.9rem] font-normal leading-[1.08] tracking-[-0.03em] text-[#f8f8f8] sm:text-[3rem]">Services I set up for you</h2>
   </div>
 );
 
 const Tags = ({ tags }: { tags: readonly string[] }) => (
-  <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/60">
+  <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[#c8c8c8]">
     {tags.map((t) => (
       <li key={t} className="flex items-center gap-2">
-        <Check className="h-3.5 w-3.5 text-[#ffb35c]" aria-hidden="true" />
+        <Check className="h-3.5 w-3.5 text-[#f8f8f8]" aria-hidden="true" />
         {t}
       </li>
     ))}
@@ -56,19 +54,19 @@ export const ServicesTrack = () => {
 
   if (!pinned) {
     return (
-      <section id="build" className="scroll-mt-16 px-5 py-24 sm:px-10">
+      <section id="build" className="scroll-mt-16 bg-[#0a0a0a] px-5 py-24 sm:px-10">
         <div className="mx-auto max-w-[1320px]">
           <Heading />
           <ul className="mt-12 grid gap-14">
             {services.map((s, i) => (
-              <li key={s.title} className="grid gap-6 border-t border-white/10 pt-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-10">
+              <li key={s.title} className="grid gap-6 border-t border-white/15 pt-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-10">
                 <div className="min-w-0">
-                  <s.icon className="h-6 w-6 text-[#ffb35c]" aria-hidden="true" />
-                  <h3 className="mt-4 text-[1.6rem] font-medium leading-[1.1] tracking-[-0.03em] text-white sm:text-[2rem]">{s.title}</h3>
-                  <p className="mt-3 max-w-[48ch] text-base leading-relaxed text-white/65">{s.description}</p>
+                  <s.icon className="h-6 w-6 text-[#f8f8f8]" aria-hidden="true" />
+                  <h3 className="mt-4 text-[1.5rem] font-normal leading-[1.15] tracking-[-0.03em] text-[#f8f8f8] sm:text-[1.75rem]">{s.title}</h3>
+                  <p className="mt-3 max-w-[48ch] text-base leading-relaxed text-[#c8c8c8]">{s.description}</p>
                   <Tags tags={s.tags} />
                 </div>
-                <div className="min-h-[280px] min-w-0 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111214] p-3 sm:p-5">{DEMOS[i]}</div>
+                <div className="min-h-[280px] min-w-0 overflow-hidden rounded-[20px] border border-white/10 bg-[#171717] p-3 sm:p-5">{DEMOS[i]}</div>
               </li>
             ))}
           </ul>
@@ -79,12 +77,12 @@ export const ServicesTrack = () => {
 
   const s = services[active];
   return (
-    <section id="build" ref={section} data-moment="pinned-chapters" className="relative h-[200vh] scroll-mt-0">
+    <section id="build" ref={section} data-moment="pinned-chapters" className="relative h-[200vh] scroll-mt-0 bg-[#0a0a0a]">
       <div className="sticky top-0 flex h-screen items-center">
         <div className="mx-auto grid w-full max-w-[1320px] grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-center gap-16 px-10">
           <div>
             <Heading />
-            <ol className="mt-10 border-t border-white/10">
+            <ol className="mt-10 border-t border-white/15">
               {services.map((sv, i) => {
                 const on = i === active;
                 return (
@@ -93,10 +91,10 @@ export const ServicesTrack = () => {
                       type="button"
                       onClick={() => goTo(i)}
                       aria-current={on ? "step" : undefined}
-                      className="group flex min-h-[52px] w-full items-center gap-4 border-b border-white/10 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb35c]"
+                      className="group flex min-h-[52px] w-full items-center gap-4 border-b border-white/15 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     >
-                      <sv.icon className={`h-5 w-5 shrink-0 transition-colors duration-300 ${on ? "text-[#ffb35c]" : "text-white/30 group-hover:text-white/60"}`} aria-hidden="true" />
-                      <span className={`text-lg tracking-[-0.01em] transition-colors duration-300 ${on ? "font-medium text-white" : "text-white/45 group-hover:text-white/75"}`}>{sv.title}</span>
+                      <sv.icon className={`h-5 w-5 shrink-0 transition-colors duration-300 ${on ? "text-[#f8f8f8]" : "text-[#8a8a8a] group-hover:text-[#c8c8c8]"}`} aria-hidden="true" />
+                      <span className={`text-lg tracking-[-0.01em] transition-colors duration-300 ${on ? "text-[#f8f8f8]" : "text-[#8a8a8a] group-hover:text-[#c8c8c8]"}`}>{sv.title}</span>
                     </button>
                   </li>
                 );
@@ -104,7 +102,7 @@ export const ServicesTrack = () => {
             </ol>
           </div>
           <div className="min-w-0">
-            <div className="min-h-[320px] overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#111214] p-5">
+            <div className="min-h-[320px] overflow-hidden rounded-[20px] border border-white/10 bg-[#171717] p-5">
               {/* keyed so the chosen service plays from its start */}
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={active} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: EASE_OUT }}>
@@ -112,8 +110,8 @@ export const ServicesTrack = () => {
                 </motion.div>
               </AnimatePresence>
             </div>
-            <h3 className="mt-6 text-[1.7rem] font-medium leading-[1.1] tracking-[-0.03em] text-white">{s.title}</h3>
-            <p className="mt-2 max-w-[56ch] text-base leading-relaxed text-white/65">{s.description}</p>
+            <h3 className="mt-6 text-[1.75rem] font-normal leading-[1.15] tracking-[-0.03em] text-[#f8f8f8]">{s.title}</h3>
+            <p className="mt-2 max-w-[56ch] text-base leading-relaxed text-[#c8c8c8]">{s.description}</p>
             <Tags tags={s.tags} />
           </div>
         </div>

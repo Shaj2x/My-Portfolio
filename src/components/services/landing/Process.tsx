@@ -13,17 +13,17 @@ const STEPS = [
 
 export const Process = () => (
   <ol className="relative ml-2 sm:ml-4">
-    <span className="absolute left-0 top-2 h-[calc(100%-1rem)] w-px bg-white/15" aria-hidden="true" />
+    <span className="absolute left-0 top-2 h-[calc(100%-1rem)] w-px bg-[#d6d6d6]" aria-hidden="true" />
     {STEPS.map((s, i) => (
       <li key={s.title} className="relative grid gap-3 pb-14 pl-10 last:pb-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] sm:gap-10 sm:pl-16">
-        <span className="absolute left-[-6px] top-2 h-[13px] w-[13px] rounded-full border border-[#ffb35c] bg-[#0a0a0b]" aria-hidden="true" />
+        <span className="absolute left-[-6px] top-2 h-[13px] w-[13px] rounded-full border-2 border-[#1f6b3a] bg-[#f8f8f8]" aria-hidden="true" />
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#ffb35c]">
-            {String(i + 1).padStart(2, "0")} · {s.when}
+          <p className="text-[13px] font-medium text-[#1f6b3a]">
+            Step {i + 1} · {s.when}
           </p>
-          <p className="mt-2 text-[1.6rem] font-medium leading-[1.1] tracking-[-0.03em] text-white sm:text-[2rem]">{s.title}</p>
+          <h3 className="mt-2 text-[1.5rem] font-normal leading-[1.15] tracking-[-0.03em] text-[#0a0a0a] sm:text-[1.75rem]">{s.title}</h3>
         </div>
-        <p className="max-w-[50ch] text-base leading-relaxed text-white/65 sm:pt-7">{s.text}</p>
+        <p className="max-w-[50ch] text-base leading-relaxed text-[#2a2a2a] sm:pt-7">{s.text}</p>
       </li>
     ))}
   </ol>

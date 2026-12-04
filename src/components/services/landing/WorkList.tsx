@@ -33,12 +33,12 @@ export const WORK = [
 ] as const;
 
 export const WorkList = () => (
-  <ul className="border-t border-white/10">
+  <ul className="border-t border-[#e3e3e3]">
     {WORK.map((w) => {
       const external = w.href.startsWith("http");
       const body = (
         <div className="grid items-center gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12">
-          <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111214]">
+          <div className="aspect-[16/10] overflow-hidden rounded-[16px] border border-[#e3e3e3] bg-[#eeeeee]">
             <img
               src={`/projects/demos/${w.media}.jpg`}
               alt={`${w.title}, a screen from the app`}
@@ -47,19 +47,19 @@ export const WorkList = () => (
             />
           </div>
           <div className="min-w-0">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/45">{w.kind}</p>
-            <h3 className="mt-2 text-[2rem] font-medium leading-none tracking-[-0.04em] text-white transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:group-hover:translate-x-1 sm:text-[2.8rem]">
+            <p className="text-[13px] font-medium text-[#555]">{w.kind}</p>
+            <h3 className="mt-2 text-[1.5rem] font-normal leading-[1.15] tracking-[-0.03em] text-[#0a0a0a] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:group-hover:translate-x-1 sm:text-[1.75rem]">
               {w.title}
             </h3>
-            <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-white/60">{w.text}</p>
-            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#ffb35c]">
+            <p className="mt-3 max-w-[52ch] text-base leading-relaxed text-[#2a2a2a]">{w.text}</p>
+            <span className="mt-5 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#1f6b3a]">
               {external ? "Open the live site" : "Read the case study"}
               <ArrowUpRight className="h-4 w-4 transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />
             </span>
           </div>
         </div>
       );
-      const cls = "group block border-b border-white/10 py-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb35c] sm:py-12";
+      const cls = "group block border-b border-[#e3e3e3] py-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6b3a] sm:py-10";
       return (
         <li key={w.title}>
           {external ? (
