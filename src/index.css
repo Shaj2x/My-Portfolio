@@ -113,23 +113,25 @@
   }
 
   /*
-   * The services page's light theme, built from its hero: off-white paper, white surfaces, near-black
+   * The services page's light theme, built from its hero: light blue paper, white surfaces, near-black
    * ink and one electric blue. Stored as RGB channels so Tailwind's opacity modifiers work on them
    * (bg-svc-accent/10). One family, Archivo: its condensed black cut for big headings, its normal
    * width for everything else.
    */
   :root {
-    --svc-bg: 244 244 242;
+    --svc-bg: 234 239 255;
     --svc-surface: 255 255 255;
-    --svc-border: 228 228 231;
+    --svc-border: 214 222 245;
     --svc-text: 11 11 15;
     --svc-text-secondary: 82 82 91;
-    /* #6B6B73: a touch darker than #71717A so it passes AA on the paper as well as on white */
+    /* #6B6B73: a touch darker than #71717A so it passes AA on the light blue as well as on white */
     --svc-text-muted: 107 107 115;
     --svc-accent: 47 75 255;
     --svc-accent-hover: 34 56 217;
-    --svc-accent-tint: 237 239 255;
+    --svc-accent-tint: 220 227 255;
     --svc-ink: 13 14 17;
+    /* the monitor around the 3D room: a deep navy, so it stands off the light blue */
+    --svc-device: 28 33 56;
     --svc-success: 22 163 74;
   }
 

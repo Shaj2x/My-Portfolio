@@ -60,7 +60,7 @@ export const RoomMonitor = () => {
 
   return (
     <div className="relative mx-auto w-full max-w-[1040px]">
-      <div className="relative rounded-[18px] border border-svc-border bg-svc-surface p-[10px] shadow-svc-lift sm:p-[14px]">
+      <div className="relative rounded-[18px] bg-svc-device p-[10px] shadow-[0_40px_80px_-30px_rgb(var(--svc-device)/0.55)] sm:p-[14px]">
         <div className="group relative aspect-[16/10] overflow-hidden rounded-[8px] bg-svc-tint">
           <div
             ref={ref}
@@ -91,8 +91,8 @@ export const RoomMonitor = () => {
           </span>
         </div>
       </div>
-      <div className="mx-auto h-10 w-[13%] bg-gradient-to-b from-svc-border to-svc-surface sm:h-14" aria-hidden="true" />
-      <div className="mx-auto h-3 w-[30%] rounded-t-[6px] border border-b-0 border-svc-border bg-svc-surface" aria-hidden="true" />
+      <div className="mx-auto h-10 w-[13%] bg-gradient-to-b from-svc-device to-svc-device/80 sm:h-14" aria-hidden="true" />
+      <div className="mx-auto h-3 w-[30%] rounded-t-[6px] bg-svc-device" aria-hidden="true" />
     </div>
   );
 };

@@ -186,7 +186,7 @@ const ServicesPage = () => {
         </section>
 
         {/* who you'd be working with */}
-        <section className="border-y border-svc-border bg-svc-surface">
+        <section className="border-y border-svc-border bg-svc-tint/40">
           <div className={`${shell} ${section}`}>
             <p className={eyebrow}>(04) Who you'd work with</p>
             <p className={`mt-4 max-w-[18ch] ${h2}`}>
@@ -198,7 +198,7 @@ const ServicesPage = () => {
                 ["Based in", "Toronto, Ontario, working with businesses anywhere"],
                 ["Every project", "Planned, built, tested and supported by me, not handed to a team"],
               ].map(([k, v]) => (
-                <div key={k} className="rounded-[20px] border border-svc-border bg-svc-bg p-6 sm:p-7">
+                <div key={k} className="rounded-[20px] border border-svc-border bg-svc-surface p-6 shadow-svc-card sm:p-7">
                   <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-svc-muted">{k}</p>
                   <p className="mt-3 text-[19px] font-medium leading-[1.45] text-svc-text">{v}</p>
                 </div>
@@ -209,7 +209,7 @@ const ServicesPage = () => {
 
         {/* tutoring: a different audience. The pitch on the left, its own site live on the right */}
         <section id="training" className={`${shell} ${section} scroll-mt-20`}>
-          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-14">
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-10">
             <div className={`${card} p-7 sm:p-10`}>
               <p className={eyebrow}>(05) Also · {training.name}</p>
               <h2 className="font-condensed mt-4 text-[2.6rem] font-black uppercase leading-[0.92] text-svc-text sm:text-[3.4rem]">
@@ -259,7 +259,7 @@ const ServicesPage = () => {
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-svc-border bg-svc-surface">
+      <footer className="relative z-10 border-t border-svc-border bg-svc-bg">
         <div className={`${shell} flex flex-wrap items-center justify-between gap-3 py-6 text-[15px] text-svc-muted`}>
           <p>Shajith Sasikumar · Toronto, Ontario · {new Date().getFullYear()}</p>
           <Link to="/" className={`inline-flex min-h-[44px] items-center rounded-sm font-medium text-svc-secondary transition-colors hover:text-svc-accent ${focusRing}`}>
