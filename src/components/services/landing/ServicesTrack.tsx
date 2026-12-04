@@ -1,118 +1,108 @@
-import { useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
-import { Check } from "lucide-react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { services } from "@/data/portfolio";
 import { AutomationLanes, BrandKit, CustomAI, ReceptionistCall, VoiceAgent, WebsiteBuild } from "@/components/services/ServiceDemos";
-import { EASE_OUT, useMedia } from "./motion";
+import { useMedia } from "./motion";
 
 /*
- * The page's one dealt moment (Taste: pinned-chapters). The six services are listed beside one
- * frame; on a wide screen the section is two screens tall and holds still while you scroll, the
- * list steps from one service to the next, and the frame shows the chosen one working. It runs
- * back on the way up, and a click on a service scrolls to it. On phones and under reduced motion
- * it's a plain list, each service with its demo under it.
+ * The six services as a pinned, sideways track: on a wide screen the section holds still while the
+ * page scrolls, and the panels slide past right to left, each one showing its service working.
+ * The scroll distance matches the track's width, so it moves at the speed you scroll. On phones,
+ * and under reduced motion, it's a plain vertical list.
  */
 
 const DEMOS: ReactNode[] = [<ReceptionistCall key="r" compact />, <AutomationLanes key="a" />, <WebsiteBuild key="w" />, <BrandKit key="b" />, <VoiceAgent key="v" />, <CustomAI key="c" />];
 
-const Heading = () => (
-  <div>
-    <p className="text-[13px] font-medium text-[#a3a3a3]">Six services</p>
-    <h2 className="mt-3 text-[1.9rem] font-normal leading-[1.08] tracking-[-0.03em] text-[#f8f8f8] sm:text-[3rem]">Services I set up for you</h2>
-  </div>
-);
-
-const Tags = ({ tags }: { tags: readonly string[] }) => (
-  <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[#c8c8c8]">
-    {tags.map((t) => (
-      <li key={t} className="flex items-center gap-2">
-        <Check className="h-3.5 w-3.5 text-[#f8f8f8]" aria-hidden="true" />
-        {t}
-      </li>
-    ))}
-  </ul>
-);
-
-export const ServicesTrack = () => {
-  const reduce = useReducedMotion();
-  const wide = useMedia("(min-width: 1024px)");
-  const pinned = wide && !reduce;
-  const section = useRef<HTMLElement>(null);
-  const [active, setActive] = useState(0);
-  const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    const n = Math.min(services.length - 1, Math.max(0, Math.floor(v * services.length)));
-    setActive((a) => (a === n ? a : n));
-  });
-  /** scroll to the place in the section where a service is the chosen one */
-  const goTo = (i: number) => {
-    const el = section.current;
-    if (!el) return;
-    const travel = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: el.offsetTop + ((i + 0.5) / services.length) * travel, behavior: "smooth" });
-  };
-
-  if (!pinned) {
-    return (
-      <section id="build" className="scroll-mt-16 bg-[#0a0a0a] px-5 py-24 sm:px-10">
-        <div className="mx-auto max-w-[1320px]">
-          <Heading />
-          <ul className="mt-12 grid gap-14">
-            {services.map((s, i) => (
-              <li key={s.title} className="grid gap-6 border-t border-white/15 pt-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-10">
-                <div className="min-w-0">
-                  <s.icon className="h-6 w-6 text-[#f8f8f8]" aria-hidden="true" />
-                  <h3 className="mt-4 text-[1.5rem] font-normal leading-[1.15] tracking-[-0.03em] text-[#f8f8f8] sm:text-[1.75rem]">{s.title}</h3>
-                  <p className="mt-3 max-w-[48ch] text-base leading-relaxed text-[#c8c8c8]">{s.description}</p>
-                  <Tags tags={s.tags} />
-                </div>
-                <div className="min-h-[280px] min-w-0 overflow-hidden rounded-[20px] border border-white/10 bg-[#171717] p-3 sm:p-5">{DEMOS[i]}</div>
+const Panel = ({ i, wide }: { i: number; wide: boolean }) => {
+  const s = services[i];
+  return (
+    <article className={`flex min-w-0 shrink-0 flex-col rounded-[28px] border border-white/[0.08] bg-[#111214] p-6 sm:p-9 ${wide ? "h-[min(70vh,620px)] w-[min(78vw,1080px)]" : "w-full"}`}>
+      <div className="flex items-baseline justify-between gap-4">
+        <span className="font-editorial text-[4.5rem] italic leading-none text-[#ffb35c] sm:text-[6rem]">{String(i + 1).padStart(2, "0")}</span>
+        <span className="hidden font-mono text-[11px] uppercase tracking-[0.16em] text-white/40 sm:inline">{s.tags.slice(0, 2).join(" · ")}</span>
+      </div>
+      <div className={`mt-6 grid min-w-0 flex-1 gap-8 ${wide ? "grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-center" : ""}`}>
+        <div className="min-w-0">
+          <h3 className="text-[1.9rem] font-medium leading-[1.05] tracking-[-0.035em] text-white sm:text-[2.6rem]">{s.title}</h3>
+          <p className="mt-4 max-w-[42ch] text-base leading-relaxed text-white/65">{s.description}</p>
+          <ul className="mt-6 flex flex-wrap gap-2">
+            {s.tags.map((t) => (
+              <li key={t} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-white/70">
+                {t}
               </li>
             ))}
           </ul>
+        </div>
+        <div className="min-h-[280px] min-w-0 overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0a0a0b] p-3 sm:p-5">{DEMOS[i]}</div>
+      </div>
+    </article>
+  );
+};
+
+export const ServicesTrack = () => {
+  const reduce = useReducedMotion();
+  const wideScreen = useMedia("(min-width: 1024px)");
+  const pinned = wideScreen && !reduce;
+  const section = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const [distance, setDistance] = useState(0);
+
+  useLayoutEffect(() => {
+    if (!pinned || !track.current) return;
+    const measure = () => setDistance(Math.max(0, (track.current?.scrollWidth ?? 0) - window.innerWidth));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(track.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [pinned]);
+
+  const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
+  const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.3 });
+  const x = useTransform(smooth, [0, 1], [0, -distance]);
+
+  const heading = (
+    <div className="flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/45">(02) Services</p>
+        <h2 className="mt-3 text-[2.2rem] font-medium leading-[1] tracking-[-0.04em] text-white sm:text-[3.4rem]">
+          Six things I set up <span className="font-editorial font-normal italic text-white/70">for you</span>
+        </h2>
+      </div>
+      {pinned && <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/40">Keep scrolling →</p>}
+    </div>
+  );
+
+  if (!pinned) {
+    return (
+      <section id="build" className="scroll-mt-16 px-5 py-24 sm:px-10">
+        <div className="mx-auto max-w-[1320px]">
+          {heading}
+          <div className="mt-12 grid gap-5">
+            {services.map((_, i) => (
+              <Panel key={i} i={i} wide={false} />
+            ))}
+          </div>
         </div>
       </section>
     );
   }
 
-  const s = services[active];
   return (
-    <section id="build" ref={section} data-moment="pinned-chapters" className="relative h-[200vh] scroll-mt-0 bg-[#0a0a0a]">
-      <div className="sticky top-0 flex h-screen items-center">
-        <div className="mx-auto grid w-full max-w-[1320px] grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-center gap-16 px-10">
-          <div>
-            <Heading />
-            <ol className="mt-10 border-t border-white/15">
-              {services.map((sv, i) => {
-                const on = i === active;
-                return (
-                  <li key={sv.title}>
-                    <button
-                      type="button"
-                      onClick={() => goTo(i)}
-                      aria-current={on ? "step" : undefined}
-                      className="group flex min-h-[52px] w-full items-center gap-4 border-b border-white/15 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                    >
-                      <sv.icon className={`h-5 w-5 shrink-0 transition-colors duration-300 ${on ? "text-[#f8f8f8]" : "text-[#8a8a8a] group-hover:text-[#c8c8c8]"}`} aria-hidden="true" />
-                      <span className={`text-lg tracking-[-0.01em] transition-colors duration-300 ${on ? "text-[#f8f8f8]" : "text-[#8a8a8a] group-hover:text-[#c8c8c8]"}`}>{sv.title}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-          <div className="min-w-0">
-            <div className="min-h-[320px] overflow-hidden rounded-[20px] border border-white/10 bg-[#171717] p-5">
-              {/* keyed so the chosen service plays from its start */}
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={active} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: EASE_OUT }}>
-                  {DEMOS[active]}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-            <h3 className="mt-6 text-[1.75rem] font-normal leading-[1.15] tracking-[-0.03em] text-[#f8f8f8]">{s.title}</h3>
-            <p className="mt-2 max-w-[56ch] text-base leading-relaxed text-[#c8c8c8]">{s.description}</p>
-            <Tags tags={s.tags} />
+    <section id="build" ref={section} className="relative scroll-mt-0" style={{ height: `calc(100vh + ${distance}px)` }}>
+      <div className="sticky top-0 flex h-screen flex-col justify-center gap-10 overflow-hidden">
+        <div className="mx-auto w-full max-w-[1320px] px-10">{heading}</div>
+        <motion.div ref={track} className="flex w-max gap-6 pl-[max(2.5rem,calc((100vw-1320px)/2+2.5rem))] pr-[10vw]" style={{ x }}>
+          {services.map((_, i) => (
+            <Panel key={i} i={i} wide />
+          ))}
+        </motion.div>
+        <div className="mx-auto h-px w-full max-w-[1320px] px-10">
+          <div className="h-px w-full bg-white/10">
+            <motion.div className="h-px w-full origin-left bg-[#ffb35c]" style={{ scaleX: smooth }} />
           </div>
         </div>
       </div>

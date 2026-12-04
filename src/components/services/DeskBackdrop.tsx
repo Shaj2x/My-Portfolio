@@ -2,12 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import type { PlainRoomHandle } from "@/components/room/createPlainRoom";
 
 /*
- * The services hero's picture: the desk in the 3D room, seen from the chair, in its own frame
- * beside the headline (nothing is written over it). The monitor shows a recording still of real
- * work. The cursor turns the view a little; the scene stops drawing while it's scrolled out of
- * sight. Until WebGL draws, the frame shows a dark stand-in.
+ * The services page's world: you're sitting in the desk chair of the 3D room, looking at the
+ * monitor. The cursor turns your head a little; scrolling leans you in toward the screen. Loaded after the text, and it
+ * fades up from black (the room's sit-down transition ends on black, so the two meet).
  */
-const DeskBackdrop = ({ className = "" }: { className?: string }) => {
+const DeskBackdrop = () => {
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -16,34 +15,37 @@ const DeskBackdrop = ({ className = "" }: { className?: string }) => {
     if (!container) return;
     let room: PlainRoomHandle | null = null;
     let cancelled = false;
-    let visible = true;
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      room?.setPaused(!visible);
-    });
-    io.observe(container);
+    const onScroll = () => {
+      // lean in over the first screen; once the page below covers the room, stop drawing it
+      const h = window.innerHeight;
+      room?.setLean(Math.min(1, window.scrollY / h));
+      room?.setPaused(window.scrollY > h * 1.05);
+    };
     import("@/components/room/createPlainRoom")
       .then(({ createPlainRoom }) => {
         if (cancelled) return;
         try {
           room = createPlainRoom(container, { seated: true, muted: true, onFirstFrame: () => setShown(true) });
-          room.showProject({ name: "Marq-Living-Platform", title: "Marq Living", image: "/projects/demos/Marq-Living-Platform.jpg", footer: "" });
-          room.setPaused(!visible);
+          // the monitor stays dark and quiet: the page's own headline sits in front of it
+          room.showProject({ name: "services", title: "", description: "", status: "", footer: "" });
         } catch {
-          // no WebGL: the stand-in stays
+          return; // no WebGL: the dark stand-in stays
         }
+        onScroll();
       })
       .catch(() => undefined);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelled = true;
-      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
       room?.dispose();
     };
   }, []);
 
   return (
-    <div className={`relative overflow-hidden bg-[#141516] ${className}`} aria-hidden="true">
-      <div ref={ref} className={`absolute inset-0 transition-opacity duration-700 ease-out ${shown ? "opacity-100" : "opacity-0"}`} />
+    <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden bg-[#0b0c0f]" aria-hidden="true">
+      <div ref={ref} className={`absolute inset-0 transition-opacity duration-1000 ease-out ${shown ? "opacity-100" : "opacity-0"}`} />
+      <div className="absolute inset-0 bg-[radial-gradient(140%_100%_at_60%_40%,transparent_55%,rgba(0,0,0,0.5)_100%)]" />
     </div>
   );
 };
