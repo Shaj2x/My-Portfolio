@@ -159,7 +159,7 @@ export const knowledge: Entry[] = [
       "I run **ABA Tutoring**: a small crew of tutors covering K-12, in person or online. You're matched with whoever specializes in what you need (math, science, coding, English, languages and more), and the **first session is free**. I started it to make school a lot less stressful.",
     links: [
       { label: "1-on-1 tutoring", href: "/services#training" },
-      { label: "ABA Tutoring site", href: "https://abatutoring.lovable.app" },
+      { label: "ABA Tutoring site", href: "https://www.abatutoring.com" },
     ],
   },
   {
