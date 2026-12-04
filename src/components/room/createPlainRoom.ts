@@ -187,6 +187,12 @@ export interface PlainRoomOptions {
    * page) turns the head a little; the room's objects aren't clickable. Used as the backdrop of the services page.
    */
   seated?: boolean;
+  /**
+   * a preview of the room inside another page (the services page's monitor): drag to look around,
+   * but objects aren't clickable and the wheel scrolls the page instead of zooming. On touch screens
+   * the view stays put so a swipe still scrolls the page.
+   */
+  preview?: boolean;
 }
 
 export interface PlainRoomHandle {
@@ -303,6 +309,14 @@ export function createPlainRoom(container: HTMLElement, options: PlainRoomOption
   controls.minDistance = 0.4;
   controls.maxDistance = 9;
   controls.maxPolarAngle = Math.PI * 0.53;
+  if (options.preview) {
+    controls.enableZoom = false;
+    controls.enablePan = false;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      controls.enabled = false;
+      renderer.domElement.style.touchAction = "pan-y";
+    }
+  }
   controls.update();
 
   // ---------- shell ----------
@@ -1590,6 +1604,7 @@ export function createPlainRoom(container: HTMLElement, options: PlainRoomOption
 
   // ---------- seated: first person at the desk ----------
   const seated = !!options.seated;
+  const preview = !!options.preview;
   let lean = 0;
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
   const seatPos = vec(SEAT.pos);
@@ -2037,7 +2052,7 @@ export function createPlainRoom(container: HTMLElement, options: PlainRoomOption
   let dragFrom: { x: number; y: number } | null = null;
   const onDown = (e: PointerEvent) => (downAt = dragFrom = { x: e.clientX, y: e.clientY });
   const onUp = (e: PointerEvent) => {
-    if (seated) return;
+    if (seated || preview) return;
     if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) {
       const hit = pickTarget(e);
       const kind = hit?.kind;
@@ -2201,7 +2216,7 @@ export function createPlainRoom(container: HTMLElement, options: PlainRoomOption
     } else outlineTarget = 0;
   };
   const onMove = (e: PointerEvent) => {
-    if (seated) return;
+    if (seated || preview) return;
     if (mode === "binoculars") {
       renderer.domElement.style.cursor = e.buttons ? "grabbing" : "grab";
       if (e.buttons && dragFrom && !zoom) {

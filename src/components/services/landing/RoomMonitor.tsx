@@ -1,17 +1,22 @@
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { Hand, MousePointerClick } from "lucide-react";
 import type { PlainRoomHandle } from "@/components/room/createPlainRoom";
 
 /*
- * A desktop monitor whose screen is the real 3D room, running live (muted, the room's own opening
- * camera). The whole screen is one link into the room: hovering it brings up "Step into my room",
- * and a click goes there. The room stops drawing while the monitor is scrolled out of sight. Until
- * WebGL draws, the screen shows the room's dark stand-in.
+ * A desktop monitor whose screen is the real 3D room, running live. On a computer you drag across
+ * the screen to look around the room, and a click (a press that didn't drag) steps you inside. On a
+ * touch screen a tap steps inside and a swipe still scrolls the page. A hint bar along the bottom of
+ * the screen says so, and the button under the monitor does the same for keyboards. The room stops
+ * drawing while the monitor is scrolled out of sight.
  */
 export const RoomMonitor = () => {
   const ref = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
   const [shown, setShown] = useState(false);
+  const [dragged, setDragged] = useState(false);
+  const down = useRef<{ x: number; y: number } | null>(null);
+  const fine = typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   useEffect(() => {
     const container = ref.current;
@@ -28,10 +33,10 @@ export const RoomMonitor = () => {
       .then(({ createPlainRoom }) => {
         if (cancelled) return;
         try {
-          room = createPlainRoom(container, { muted: true, onFirstFrame: () => setShown(true) });
+          room = createPlainRoom(container, { preview: true, muted: true, onFirstFrame: () => setShown(true) });
           room.setPaused(!visible);
         } catch {
-          // no WebGL: the stand-in stays
+          // no WebGL: the stand-in stays, and a click still goes in
         }
       })
       .catch(() => undefined);
@@ -42,26 +47,52 @@ export const RoomMonitor = () => {
     };
   }, []);
 
+  const onDown = (e: PointerEvent) => {
+    down.current = { x: e.clientX, y: e.clientY };
+  };
+  const onUp = (e: PointerEvent) => {
+    const d = down.current;
+    down.current = null;
+    if (!d) return;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) navigate("/");
+    else setDragged(true);
+  };
+
   return (
     <div className="relative mx-auto w-full max-w-[1040px]">
-      {/* the monitor: a thin dark bezel around the screen */}
-      <div className="relative rounded-[18px] bg-[#161616] p-[10px] shadow-[0_40px_80px_-30px_rgba(60,20,0,0.55)] sm:p-[14px]">
-        <div className="relative aspect-[16/10] overflow-hidden rounded-[8px] bg-[#0d0e11]">
-          <div ref={ref} className={`absolute inset-0 transition-opacity duration-700 ease-out ${shown ? "opacity-100" : "opacity-0"}`} aria-hidden="true" />
-          <Link
-            to="/"
-            aria-label="Step into my 3D room"
-            className="group absolute inset-0 grid place-items-center focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-[#ff5a1f]"
-          >
-            <span className="inline-flex translate-y-1 items-center gap-2 rounded-full bg-[#111] px-5 py-3 font-archivo text-[15px] font-medium text-white opacity-0 shadow-lg transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
-              Step into my room <ArrowUpRight className="h-4 w-4 text-[#ff5a1f]" aria-hidden="true" />
+      <div className="relative rounded-[18px] bg-[#111114] p-[10px] shadow-[0_40px_80px_-30px_rgba(20,30,120,0.45)] sm:p-[14px]">
+        <div className="group relative aspect-[16/10] overflow-hidden rounded-[8px] bg-[#0d0e11]">
+          <div
+            ref={ref}
+            onPointerDown={onDown}
+            onPointerUp={onUp}
+            className={`absolute inset-0 transition-opacity duration-700 ease-out ${fine ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} ${shown ? "opacity-100" : "opacity-0"}`}
+            aria-hidden="true"
+          />
+          {/* the hint: always on, so nobody misses that the screen is the way in */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-3 sm:p-5">
+            <span className="inline-flex items-center gap-3 whitespace-nowrap rounded-full bg-[#111114]/85 px-4 py-2 font-archivo text-[11px] font-medium text-white backdrop-blur-md sm:text-[14px]">
+              {fine && (
+                <>
+                  <span className={`inline-flex items-center gap-1.5 transition-opacity ${dragged ? "opacity-60" : ""}`}>
+                    <Hand className="h-4 w-4 text-[#8fa0ff]" aria-hidden="true" /> Drag to look around
+                  </span>
+                  <span className="h-3 w-px bg-white/25" aria-hidden="true" />
+                </>
+              )}
+              <span className="inline-flex items-center gap-1.5">
+                <MousePointerClick className="h-4 w-4 text-[#8fa0ff]" aria-hidden="true" /> {fine ? "Click to step inside" : "Tap to step inside"}
+              </span>
             </span>
-          </Link>
+          </div>
+          {/* a live tag in the corner */}
+          <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#111114]/80 px-2.5 py-1 font-archivo text-[11px] font-medium text-white sm:left-5 sm:top-5" aria-hidden="true">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" /> Live 3D · my actual room
+          </span>
         </div>
       </div>
-      {/* the stand */}
-      <div className="mx-auto h-10 w-[13%] bg-gradient-to-b from-[#2a2a2a] to-[#1a1a1a] sm:h-16" aria-hidden="true" />
-      <div className="mx-auto h-3 w-[30%] rounded-t-[6px] bg-[#1d1d1d]" aria-hidden="true" />
+      <div className="mx-auto h-10 w-[13%] bg-gradient-to-b from-[#26262b] to-[#17171a] sm:h-14" aria-hidden="true" />
+      <div className="mx-auto h-3 w-[30%] rounded-t-[6px] bg-[#1b1b1f]" aria-hidden="true" />
     </div>
   );
 };
