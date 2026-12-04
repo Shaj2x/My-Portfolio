@@ -9,7 +9,7 @@ import { Hero } from "@/components/services/landing/Hero";
 import { WorkList } from "@/components/services/landing/WorkList";
 import { ServicesTrack } from "@/components/services/landing/ServicesTrack";
 import { Process } from "@/components/services/landing/Process";
-import { EASE_OUT, Magnetic } from "@/components/services/landing/motion";
+import { EASE_OUT, Magnetic, Marquee } from "@/components/services/landing/motion";
 
 /*
  * What I build, for the small businesses I build it for: the services landing page. Clicking the
@@ -57,6 +57,8 @@ const RevealOnView = ({ lines, className }: { lines: ReactNode[]; className: str
     </h2>
   );
 };
+
+const MARQUEE = ["AI receptionists", "Automation", "Websites", "Brand identity", "Voice agents", "Custom AI"];
 
 const ServicesPage = () => {
   const reduce = useReducedMotion();
@@ -131,6 +133,19 @@ const ServicesPage = () => {
         <Hero jump={jump} />
 
         <div className="bg-[#0a0a0b]">
+          {/* the band: what I build, black and gold, pushed along by the scroll; it loops for ever */}
+          <div className="border-y border-white/[0.06] py-6 sm:py-8">
+            <Marquee>
+              {MARQUEE.map((m, i) => (
+                <span key={m} className="flex items-center text-[2.4rem] font-medium tracking-[-0.04em] sm:text-[4.2rem]">
+                  <span className={i % 2 ? `${serif} text-white/45` : "text-white"}>{m}</span>
+                  <span className="mx-6 text-[#ffb35c] sm:mx-10" aria-hidden="true">
+                    ✳
+                  </span>
+                </span>
+              ))}
+            </Marquee>
+          </div>
           {/* proof first */}
           <section id="work" className={`${shell} scroll-mt-16 py-24 sm:py-32`}>
             <div className="mb-12 flex flex-wrap items-end justify-between gap-6 sm:mb-16">

@@ -398,8 +398,3 @@ html {
 }
 
 
-/* the services hero's strip: two copies, so moving by half lands on the start */
-@keyframes ticker {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
