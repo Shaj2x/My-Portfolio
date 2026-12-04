@@ -38,6 +38,7 @@ export default {
           "accent-hover": "rgb(var(--svc-accent-hover) / <alpha-value>)",
           tint: "rgb(var(--svc-accent-tint) / <alpha-value>)",
           ink: "rgb(var(--svc-ink) / <alpha-value>)",
+          device: "rgb(var(--svc-device) / <alpha-value>)",
           success: "rgb(var(--svc-success) / <alpha-value>)",
         },
         border: "hsl(var(--border))",

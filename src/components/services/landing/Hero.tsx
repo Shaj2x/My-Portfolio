@@ -18,7 +18,7 @@ import { btnPrimary, tag } from "./ui";
 
 /** a soft patch of light behind something, so the rings fade out behind it (on the silk it reads as a glow) */
 const Halo = ({ className = "-inset-x-10 -inset-y-6", blur = "blur-xl" }: { className?: string; blur?: string }) => (
-  <span className={`pointer-events-none absolute -z-10 rounded-[48px] bg-svc-surface/90 ${blur} ${className}`} aria-hidden="true" />
+  <span className={`pointer-events-none absolute -z-10 rounded-[48px] bg-svc-bg/90 ${blur} ${className}`} aria-hidden="true" />
 );
 
 /**

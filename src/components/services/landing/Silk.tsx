@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 
 /*
- * A white silk ground: soft diagonal folds with a pearly sheen, drifting slowly, drawn by one small
+ * A light blue silk ground: soft diagonal folds with a pearly sheen, drifting slowly, drawn by one small
  * WebGL fragment shader (no library). Light and low-contrast so the words sit on it easily. It draws
  * at a reduced resolution (silk is soft), stops while off screen or in a hidden tab, and under
  * reduced motion paints one still frame. Without WebGL the CSS gradient behind it stands in.
@@ -42,8 +42,8 @@ void main(){
   // silk's long narrow sheen
   vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
   float spec = pow(clamp(dot(n, H), 0.0, 1.0), 34.0);
-  vec3 shadow = vec3(0.845, 0.84, 0.835);
-  vec3 lit    = vec3(0.995, 0.994, 0.992);
+  vec3 shadow = vec3(0.80, 0.84, 0.97);
+  vec3 lit    = vec3(0.95, 0.965, 1.0);
   vec3 col = mix(shadow, lit, smoothstep(0.25, 0.98, diff));
   col += spec * 0.14;
   // a soft lift toward the middle, and fine grain so it never bands
@@ -129,7 +129,7 @@ export const Silk = () => {
   }, [reduce]);
 
   return (
-    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-svc-surface via-svc-bg to-svc-border" aria-hidden="true">
+    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-svc-bg via-svc-tint to-svc-bg" aria-hidden="true">
       <canvas ref={ref} className="h-full w-full" />
     </div>
   );
