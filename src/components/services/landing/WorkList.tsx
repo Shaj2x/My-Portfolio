@@ -77,7 +77,7 @@ export const WorkList = () => {
                 </div>
               )}
               <div className="grid items-baseline gap-x-8 gap-y-3 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)_auto]">
-                <h3 className="flex items-baseline gap-4 font-condensed text-[2.8rem] font-black uppercase leading-none text-svc-text transition-[color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:text-svc-accent sm:text-[4.2rem] lg:group-hover:translate-x-3">
+                <h3 className="flex items-baseline gap-4 font-unbounded text-[2rem] font-bold leading-none tracking-[-0.03em] text-svc-text transition-[color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:text-svc-accent sm:text-[3rem] lg:group-hover:translate-x-3">
                   <span className="text-[13px] font-semibold tracking-normal text-svc-accent">{String(i + 1).padStart(2, "0")}</span>
                   {w.title}
                 </h3>

@@ -20,6 +20,7 @@ export default {
         mono: ["JetBrains Mono", "monospace"],
         editorial: ["\"Instrument Serif\"", "Georgia", "serif"],
         archivo: ["Archivo", "system-ui", "sans-serif"],
+        unbounded: ["Unbounded", "Archivo", "system-ui", "sans-serif"],
       },
       boxShadow: {
         "svc-card": "0 1px 2px rgb(var(--svc-text) / 0.04), 0 8px 24px rgb(var(--svc-text) / 0.04)",

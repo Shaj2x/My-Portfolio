@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Archivo:wdth,wght@62..125,400..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Archivo:wdth,wght@62..125,400..900&family=Unbounded:wght@500..800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -147,7 +147,8 @@
     border-color: rgb(var(--svc-border));
   }
 
-  .svc h1, .svc h2, .svc h3, .svc h4, .svc h5, .svc h6 {
+  /* :where keeps this at element strength, so a font class on a heading (font-unbounded) still wins */
+  :where(.svc) :is(h1, h2, h3, h4, h5, h6) {
     font-family: 'Archivo', system-ui, sans-serif;
   }
 }

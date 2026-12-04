@@ -1,7 +1,6 @@
 /*
  * The services page's shared styles, so every section is built from the same few pieces: one
- * container width, one eyebrow, one heading style (the hero's condensed black cut, with the accent
- * word in blue), one primary button and one secondary button. Colours come from the svc tokens.
+ * container width, one eyebrow, one heading style (Unbounded, with the accent word in blue), one primary button and one secondary button. Colours come from the svc tokens.
  */
 
 export const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-svc-accent";
@@ -15,8 +14,8 @@ export const section = "py-20 sm:py-28";
 /** the small label above a heading, e.g. "(02) Services" */
 export const eyebrow = "text-[13px] font-semibold uppercase tracking-[0.08em] text-svc-accent";
 
-/** a section heading: condensed, black, uppercase, like the hero headline */
-export const h2 = "font-condensed text-[3rem] font-black uppercase leading-[0.9] tracking-[-0.005em] text-svc-text sm:text-[4.5rem] lg:text-[5.25rem]";
+/** a section heading: Unbounded, rounded and bold, so the titles sit apart from the condensed hero */
+export const h2 = "font-unbounded text-[2.1rem] font-bold leading-[1.05] tracking-[-0.03em] text-svc-text sm:text-[3rem] lg:text-[3.6rem]";
 
 /** the word in a heading that carries the accent */
 export const accentWord = "text-svc-accent";
