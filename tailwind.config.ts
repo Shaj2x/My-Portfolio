@@ -21,7 +21,25 @@ export default {
         editorial: ["\"Instrument Serif\"", "Georgia", "serif"],
         archivo: ["Archivo", "system-ui", "sans-serif"],
       },
+      boxShadow: {
+        "svc-card": "0 1px 2px rgb(var(--svc-text) / 0.04), 0 8px 24px rgb(var(--svc-text) / 0.04)",
+        "svc-lift": "0 2px 4px rgb(var(--svc-text) / 0.05), 0 18px 40px rgb(var(--svc-text) / 0.08)",
+      },
       colors: {
+        // the services page's light theme (values in index.css)
+        svc: {
+          bg: "rgb(var(--svc-bg) / <alpha-value>)",
+          surface: "rgb(var(--svc-surface) / <alpha-value>)",
+          border: "rgb(var(--svc-border) / <alpha-value>)",
+          text: "rgb(var(--svc-text) / <alpha-value>)",
+          secondary: "rgb(var(--svc-text-secondary) / <alpha-value>)",
+          muted: "rgb(var(--svc-text-muted) / <alpha-value>)",
+          accent: "rgb(var(--svc-accent) / <alpha-value>)",
+          "accent-hover": "rgb(var(--svc-accent-hover) / <alpha-value>)",
+          tint: "rgb(var(--svc-accent-tint) / <alpha-value>)",
+          ink: "rgb(var(--svc-ink) / <alpha-value>)",
+          success: "rgb(var(--svc-success) / <alpha-value>)",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

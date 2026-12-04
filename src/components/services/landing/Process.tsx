@@ -27,23 +27,23 @@ export const Process = () => {
 
   return (
     <ol ref={ref} className="relative ml-2 sm:ml-4">
-      <span className="absolute left-0 top-2 h-[calc(100%-1rem)] w-px bg-white/10" aria-hidden="true" />
-      <motion.span className="absolute left-0 top-2 h-[calc(100%-1rem)] w-px origin-top bg-[#ffb35c]" style={{ scaleY: reduce ? 1 : line }} aria-hidden="true" />
+      <span className="absolute left-0 top-2 h-[calc(100%-1rem)] w-px bg-svc-border" aria-hidden="true" />
+      <motion.span className="absolute left-0 top-2 h-[calc(100%-1rem)] w-px origin-top bg-svc-accent" style={{ scaleY: reduce ? 1 : line }} aria-hidden="true" />
       {STEPS.map((s, i) => {
         const lit = i < reached;
         return (
-          <li key={s.title} className="relative grid gap-3 pb-14 pl-10 last:pb-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] sm:gap-10 sm:pl-16">
+          <li key={s.title} className="relative grid gap-3 pb-12 pl-10 last:pb-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] sm:gap-10 sm:pl-16">
             <span
-              className={`absolute left-[-6px] top-2 h-[13px] w-[13px] rounded-full border transition-[background-color,border-color,transform] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${lit ? "scale-100 border-[#ffb35c] bg-[#ffb35c]" : "scale-75 border-white/30 bg-[#0a0a0b]"}`}
+              className={`absolute left-[-6px] top-2 h-[13px] w-[13px] rounded-full border transition-[background-color,border-color,transform] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${lit ? "scale-100 border-svc-accent bg-svc-accent" : "scale-75 border-svc-muted/50 bg-svc-bg"}`}
               aria-hidden="true"
             />
             <div>
-              <p className={`font-mono text-[11px] uppercase tracking-[0.16em] transition-colors duration-500 ${lit ? "text-[#ffb35c]" : "text-white/35"}`}>
+              <p className={`text-[13px] font-semibold uppercase tracking-[0.08em] transition-colors duration-500 ${lit ? "text-svc-accent" : "text-svc-muted"}`}>
                 {String(i + 1).padStart(2, "0")} · {s.when}
               </p>
-              <p className={`mt-2 text-[1.6rem] font-medium leading-[1.1] tracking-[-0.03em] transition-colors duration-500 sm:text-[2.1rem] ${lit ? "text-white" : "text-white/40"}`}>{s.title}</p>
+              <p className={`mt-2 text-[1.6rem] font-bold leading-[1.1] tracking-[-0.02em] transition-colors duration-500 sm:text-[2rem] ${lit ? "text-svc-text" : "text-svc-muted"}`}>{s.title}</p>
             </div>
-            <p className={`max-w-[50ch] text-base leading-relaxed transition-colors duration-500 sm:pt-7 ${lit ? "text-white/70" : "text-white/35"}`}>{s.text}</p>
+            <p className={`max-w-[50ch] text-[17px] leading-[1.6] transition-colors duration-500 sm:pt-7 ${lit ? "text-svc-secondary" : "text-svc-muted"}`}>{s.text}</p>
           </li>
         );
       })}
