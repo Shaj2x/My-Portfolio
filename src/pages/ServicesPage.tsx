@@ -8,7 +8,7 @@ import { Hero } from "@/components/services/landing/Hero";
 import { WorkList } from "@/components/services/landing/WorkList";
 import { ServicesTrack } from "@/components/services/landing/ServicesTrack";
 import { Process } from "@/components/services/landing/Process";
-import { EASE_OUT, Magnetic, Marquee } from "@/components/services/landing/motion";
+import { EASE_OUT, Magnetic } from "@/components/services/landing/motion";
 
 /*
  * What I build, for the small businesses I build it for: the services landing page. Clicking the
@@ -34,7 +34,6 @@ const bookHref = `mailto:${profile.email}?subject=${encodeURIComponent(`${traini
   "Hi Shajith,\n\nI'd like to book a free first session.\n\nStudent's grade:\nSubject:\nWhat's been hard:\nIn person or online:\n\nThanks.",
 )}`;
 
-const MARQUEE = ["AI receptionists", "Automation", "Websites", "Brand identity", "Voice agents", "Custom AI"];
 
 /** a headline whose lines rise into place the first time it scrolls into view */
 const RevealOnView = ({ lines, className }: { lines: ReactNode[]; className: string }) => {
@@ -131,20 +130,6 @@ const ServicesPage = () => {
         <Hero jump={jump} />
 
         <div className="bg-[#0a0a0b]">
-          {/* the band: what I build, pushed along by the scroll */}
-          <div className="border-y border-white/[0.06] py-6 sm:py-8">
-            <Marquee>
-              {MARQUEE.map((m, i) => (
-                <span key={m} className="flex items-center text-[2.4rem] font-medium tracking-[-0.04em] sm:text-[4.2rem]">
-                  <span className={i % 2 ? `${serif} text-white/45` : "text-white"}>{m}</span>
-                  <span className="mx-6 text-[#ffb35c] sm:mx-10" aria-hidden="true">
-                    ✳
-                  </span>
-                </span>
-              ))}
-            </Marquee>
-          </div>
-
           {/* proof first */}
           <section id="work" className={`${shell} scroll-mt-16 py-24 sm:py-32`}>
             <div className="mb-12 flex flex-wrap items-end justify-between gap-6 sm:mb-16">
