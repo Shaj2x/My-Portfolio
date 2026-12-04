@@ -236,7 +236,7 @@ export const demoLinks: Record<string, string> = {
   "Mercatus": "https://shaj2x.github.io/Mercatus/",
   "Anthropogenic-Sound-Device-Simulator---ES1050-Project": "https://shaj2x.github.io/Anthropogenic-Sound-Device-Simulator---ES1050-Project/",
   "schematica-circuits": "https://shaj2x.github.io/schematica-circuits/",
-  "digitaldash": "https://usedigitaldash.vercel.app",
+  "digitaldash": "https://www.digitaldashdaily.com",
   "My-Portfolio": "https://shajithsasikumar.com",
 };
 

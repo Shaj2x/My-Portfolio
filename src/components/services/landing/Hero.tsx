@@ -1,8 +1,9 @@
 import type { MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { RoomMonitor } from "./RoomMonitor";
+import { ShootingStars } from "./ShootingStars";
 import { EASE_OUT } from "./motion";
 
 /*
@@ -10,7 +11,7 @@ import { EASE_OUT } from "./motion";
  * extra-condensed black cut for the headline). Behind the monitor, thin signal rings spread out
  * from the screen, as if it's ringing: the page sells a phone that always gets answered. The monitor
  * runs the real 3D room: drag to look around, click to step in, and a button under it says the same.
- * A straight cobalt strip runs the services along the bottom. It enters once; under reduced motion
+ * Under it, the page's black and gold band runs the services. It enters once; under reduced motion
  * everything stands still.
  */
 
@@ -18,9 +19,13 @@ const COBALT = "#2f4bff";
 const INK = "#111114";
 /** Archivo at its narrowest, set both ways so every browser picks the condensed cut */
 const CONDENSED = { fontStretch: "62%", fontVariationSettings: '"wdth" 62' } as const;
-const SERVICES = ["AI receptionists", "Websites", "Automation", "Voice agents", "Brand identity", "Custom AI"];
 
 /** thin rings spreading from behind the monitor; the outer one breathes slowly */
+/** a soft patch of the page's own colour behind something, so the rings and stars fade out behind it */
+const Halo = ({ className = "-inset-x-10 -inset-y-6", blur = "blur-xl" }: { className?: string; blur?: string }) => (
+  <span className={`pointer-events-none absolute -z-10 rounded-[48px] bg-[#efece6] ${blur} ${className}`} aria-hidden="true" />
+);
+
 const SignalRings = () => {
   const reduce = useReducedMotion();
   return (
@@ -65,13 +70,16 @@ export const Hero = ({ jump }: { jump: (id: string) => (e: MouseEvent) => void }
   return (
     <section className="relative overflow-hidden bg-[#efece6] font-archivo" style={{ color: INK }}>
       <SignalRings />
+      <ShootingStars color={COBALT} />
 
       {/* the hero's own top bar */}
       <div className="relative z-20 mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-5 pt-5 sm:px-10 sm:pt-7">
-        <Link to="/" className="text-[28px] font-black uppercase leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2f4bff]" style={CONDENSED}>
+        <Link to="/" className="relative isolate text-[28px] font-black uppercase leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2f4bff]" style={CONDENSED}>
+          <Halo className="-inset-x-5 -inset-y-3" />
           Shajith<span style={{ color: COBALT }}>.</span>
         </Link>
-        <nav aria-label="On this page" className="flex items-center gap-1 sm:gap-6">
+        <nav aria-label="On this page" className="relative isolate flex items-center gap-1 sm:gap-6">
+          <Halo className="-inset-x-6 -inset-y-3" />
           {[
             ["#work", "Work"],
             ["#build", "Services"],
@@ -98,7 +106,8 @@ export const Hero = ({ jump }: { jump: (id: string) => (e: MouseEvent) => void }
 
       <div className="relative z-10 mx-auto max-w-[1320px] px-5 pt-10 sm:px-10 sm:pt-12">
         <div className="text-center">
-          <motion.div className="flex flex-wrap justify-center gap-2" {...rise(0)}>
+          <motion.div className="relative isolate z-10 mx-auto flex w-fit flex-wrap justify-center gap-2" {...rise(0)}>
+            <Halo className="-inset-x-8 -inset-y-1" blur="blur-md" />
             <span className={tag} style={{ borderColor: INK }}>
               AI receptionists
             </span>
@@ -109,7 +118,8 @@ export const Hero = ({ jump }: { jump: (id: string) => (e: MouseEvent) => void }
               For small businesses
             </span>
           </motion.div>
-          <h1 className="mt-5 font-archivo text-[21vw] font-black uppercase leading-[0.84] tracking-[-0.01em] sm:text-[9rem] lg:text-[10.5rem]" style={CONDENSED}>
+          <h1 className="relative isolate mx-auto mt-5 w-fit font-archivo text-[21vw] font-black uppercase leading-[0.84] tracking-[-0.01em] sm:text-[9rem] lg:text-[10.5rem]" style={CONDENSED}>
+            <Halo className="-inset-x-12 -inset-y-6" />
             <motion.span className="block" {...rise(0.06)}>
               Always
             </motion.span>
@@ -121,10 +131,12 @@ export const Hero = ({ jump }: { jump: (id: string) => (e: MouseEvent) => void }
         </div>
 
         {/* the room, live on the monitor: drag to look, click to go in */}
-        <motion.div className="relative mx-auto mt-10 max-w-[860px] sm:mt-12" {...rise(0.2)}>
+        <motion.div className="relative isolate mx-auto mt-10 max-w-[860px] sm:mt-12" {...rise(0.2)}>
+          <Halo className="-inset-8" />
           <RoomMonitor />
         </motion.div>
-        <motion.div className="relative mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 pb-12" {...rise(0.28)}>
+        <motion.div className="relative isolate mx-auto mb-12 mt-6 flex w-fit max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-3" {...rise(0.28)}>
+          <Halo className="-inset-x-10 -inset-y-5" />
           <Link
             to="/"
             className="group inline-flex min-h-[52px] items-center gap-3 rounded-full py-1.5 pl-6 pr-1.5 text-[15px] font-medium text-white transition-[transform] duration-150 hover:-translate-y-px active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2f4bff]"
@@ -139,21 +151,6 @@ export const Hero = ({ jump }: { jump: (id: string) => (e: MouseEvent) => void }
         </motion.div>
       </div>
 
-      {/* the services along the bottom, on a straight cobalt strip */}
-      <div className="relative z-10 overflow-hidden py-4 text-white sm:py-5" style={{ background: COBALT }}>
-        <div className={`flex w-max whitespace-nowrap font-archivo text-[20px] font-bold uppercase sm:text-[26px] ${reduce ? "" : "animate-[ticker_40s_linear_infinite]"}`} style={CONDENSED}>
-          {[0, 1].map((k) => (
-            <span key={k} className="flex gap-10 pr-10" aria-hidden={k === 1}>
-              {SERVICES.map((s) => (
-                <span key={s} className="flex items-center gap-10">
-                  {s}
-                  <ArrowUpRight className="h-5 w-5 opacity-70" aria-hidden="true" />
-                </span>
-              ))}
-            </span>
-          ))}
-        </div>
-      </div>
     </section>
   );
 };

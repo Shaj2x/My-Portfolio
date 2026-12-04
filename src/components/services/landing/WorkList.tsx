@@ -33,7 +33,7 @@ export const WORK = [
     year: "2025",
     text: "A study dashboard students style their own way: focus timers, tasks, grades, a calendar and study rooms with friends.",
     media: "digitaldash",
-    href: "https://usedigitaldash.vercel.app",
+    href: "https://www.digitaldashdaily.com",
   },
 ] as const;
 
