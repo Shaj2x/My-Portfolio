@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Palette, X } from "lucide-react";
-import { THEMES, isDark, type Theme } from "./themes";
+import { THEMES, tone, type Theme } from "./themes";
 import { focusRing } from "./ui";
 
 /*
@@ -44,10 +44,7 @@ export const ThemePicker = ({ value, onChange }: { value: string; onChange: (id:
           className="absolute bottom-full left-0 mb-3 max-h-[min(70vh,560px)] w-[260px] origin-bottom-left overflow-y-auto rounded-2xl border border-svc-border bg-svc-surface p-2 shadow-svc-lift motion-safe:animate-[bubble-in_180ms_cubic-bezier(0.23,1,0.32,1)]"
         >
           <p className="px-2.5 pt-1.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-svc-text">Colour scheme</p>
-          {[
-            ["Light", THEMES.filter((t) => !isDark(t))],
-            ["Dark", THEMES.filter(isDark)],
-          ].map(([label, list]) => (
+          {(["Light", "Mid-tone", "Dark"] as const).map((l) => [l, THEMES.filter((t) => tone(t) === l)] as const).map(([label, list]) => (
             <div key={label as string} role="group" aria-label={`${label} schemes`}>
               <p className="px-2.5 pb-1.5 pt-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-svc-muted">{label as string}</p>
               {(list as Theme[]).map((t) => {
