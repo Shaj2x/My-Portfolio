@@ -341,6 +341,11 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/shajith-sasikumar-5080a5344/",
   /** a PDF of the resume, if there is one to download; leave empty to show only the on-screen resume */
   resumePdf: "/Shajith_Sasikumar_Resume.pdf",
+  /**
+   * the Formspree form the services page's contact card posts to (the part after formspree.io/f/).
+   * It's public by design. Leave it empty and the card opens the email in Gmail instead.
+   */
+  formspreeId: "",
 };
 
 /** the whiteboard in the room: what I'm building right now. Keep it to three or four short lines. */

@@ -253,7 +253,7 @@ const ServicesPage = () => {
               <h2 className={`mt-4 ${h2}`}>
                 Write me a <span className={accentWord}>note.</span>
               </h2>
-              <p className={`mt-6 max-w-[36ch] ${body}`}>Say it your way. It opens ready to send in your email, and I reply myself.</p>
+              <p className={`mt-6 max-w-[36ch] ${body}`}>Say it your way and send it from here. It comes straight to my inbox, and I reply myself.</p>
               <ul className="mt-8 flex gap-6 text-base">
                 {[
                   { href: profile.linkedin, icon: Linkedin, l: "LinkedIn" },
