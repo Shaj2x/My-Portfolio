@@ -7,8 +7,8 @@ import { EASE_OUT } from "./motion";
 import { btnPrimary, tag } from "./ui";
 
 /*
- * The first screen: white silk, ink and one electric cobalt, in one typeface (Archivo, its
- * extra-condensed black cut for the headline). Behind the monitor, thin signal rings spread out
+ * The first screen: light blue silk, ink and one electric blue. The name is set in Unbounded, like
+ * the page's other titles; everything else is Archivo. Behind the monitor, thin signal rings spread out
  * from the screen, as if it's ringing: the page sells a phone that always gets answered. The monitor
  * runs the real 3D room: drag to look around, click to step in, and a button under it says the same.
  * The page's one nav sits over it. Under it, the band runs the services. It enters once; under reduced motion
@@ -79,7 +79,7 @@ export const Hero = () => {
               </span>
             ))}
           </motion.div>
-          <h1 className="font-condensed relative isolate mx-auto mt-5 w-fit text-[17vw] font-black uppercase leading-[0.84] tracking-[-0.01em] sm:text-[9rem] lg:text-[10.5rem]">
+          <h1 className="font-unbounded relative isolate mx-auto mt-6 w-fit text-[13vw] font-bold leading-[0.98] tracking-[-0.04em] sm:text-[6.5rem] lg:text-[8rem]">
             <Halo className="-inset-x-12 -inset-y-6" />
             <motion.span className="block" {...rise(0.06)}>
               Shajith&rsquo;s
