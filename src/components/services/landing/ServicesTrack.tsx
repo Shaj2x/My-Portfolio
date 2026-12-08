@@ -43,7 +43,7 @@ const Panel = ({ i, wide }: { i: number; wide: boolean }) => {
           </ul>
         </div>
         {phone ? (
-          <div className="mx-auto w-full max-w-[380px] rounded-[40px] bg-svc-ink p-2.5 shadow-svc-lift">
+          <div className="mx-auto w-full max-w-[380px] rounded-[40px] bg-svc-ink p-2.5 shadow-svc-lift ring-1 ring-svc-border">
             <div className="relative overflow-hidden rounded-[32px] bg-svc-ink pt-6">
               <span className="absolute left-1/2 top-2 h-1.5 w-20 -translate-x-1/2 rounded-full bg-white/15" aria-hidden="true" />
               {DEMOS[i]}

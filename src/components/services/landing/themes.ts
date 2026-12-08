@@ -22,6 +22,19 @@ export const THEMES: Theme[] = [
   { id: "pistachio-plum", name: "Pistachio Plum", bg: "#EEF4E6", accent: "#5B2A86", dark: "#1E2A1A" },
   { id: "oxblood-paper", name: "Oxblood Paper", bg: "#F2EDE4", accent: "#7A1628", dark: "#1C1A17" },
   { id: "neon-mint", name: "Neon Mint", bg: "#0C0F0E", accent: "#3DFFA2", dark: "#E8FFF4" },
+  // dark backgrounds
+  { id: "obsidian-ember", name: "Obsidian Ember", bg: "#121012", accent: "#FF7A45", dark: "#F7EFEA" },
+  { id: "deep-ocean", name: "Deep Ocean", bg: "#07182A", accent: "#3FB8FF", dark: "#E6F4FF" },
+  { id: "forest-night", name: "Forest Night", bg: "#0E1A14", accent: "#7BE495", dark: "#ECF7EF" },
+  { id: "velvet-plum", name: "Velvet Plum", bg: "#1A0F1F", accent: "#E879F9", dark: "#F8EEFB" },
+  { id: "espresso-gold", name: "Espresso Gold", bg: "#17110D", accent: "#E8B44A", dark: "#F6EEE3" },
+  { id: "graphite-lime", name: "Graphite Lime", bg: "#141414", accent: "#C6F432", dark: "#F2F2F0" },
+  { id: "midnight-coral", name: "Midnight Coral", bg: "#0E1020", accent: "#FF6B5B", dark: "#F3F1FF" },
+  { id: "crimson-night", name: "Crimson Night", bg: "#160A0D", accent: "#FF4D6D", dark: "#FBEFF1" },
+  { id: "slate-sky", name: "Slate Sky", bg: "#111827", accent: "#60A5FA", dark: "#F1F5F9" },
+  { id: "aubergine-mint", name: "Aubergine Mint", bg: "#1C1029", accent: "#5EEAD4", dark: "#F2EEFA" },
+  { id: "carbon-orange", name: "Carbon Orange", bg: "#0F0F0F", accent: "#FF8A00", dark: "#F5F5F5" },
+  { id: "ink-rose", name: "Ink Rose", bg: "#0D1117", accent: "#F9A8D4", dark: "#F0F3F6" },
 ];
 
 type RGB = [number, number, number];
