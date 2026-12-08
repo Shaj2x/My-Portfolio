@@ -141,6 +141,19 @@
     font-family: 'Archivo', system-ui, sans-serif;
   }
 
+  /* entering the room from the services hero: everything but the monitor fades, and the hero stops
+     clipping so the monitor can grow past it */
+  .svc-entering [data-svc-hero] {
+    overflow: visible;
+  }
+  .svc-entering [data-svc-fade] {
+    opacity: 0 !important;
+    transition: opacity 280ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .svc-entering [data-svc-zoom-layer] {
+    z-index: 50;
+  }
+
   .svc *,
   .svc *::before,
   .svc *::after {

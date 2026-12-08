@@ -10,7 +10,7 @@ import { accentWord, eyebrow, focusRing, h2, tag } from "./ui";
  * The six services as a pinned, sideways track: on a wide screen the section holds still while the
  * page scrolls, and the panels slide past right to left, each one showing its service working.
  * The scroll distance matches the track's width, so it moves at the speed you scroll. It plays on
- * the way down only: once you've scrolled past it and stopped, the extra scroll length is taken out
+ * the way down only: the moment it reaches its last panel, the extra scroll length is taken out
  * (and the page shifted to match, so nothing moves on screen), leaving the last panels standing
  * still, so going back up doesn't run it in reverse. It sets itself up again once you're back above
  * it. A Skip button jumps straight to the next section. On phones, and under reduced motion, it's a
@@ -83,34 +83,6 @@ export const ServicesTrack = () => {
   const playedRef = useRef(false);
   /** where the page should sit once the section is shorter, worked out before it shrinks */
   const collapseTo = useRef<number | null>(null);
-  useEffect(() => {
-    if (!pinned) return;
-    let idle = 0;
-    const check = () => {
-      const el = section.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      if (!playedRef.current && r.bottom < 0 && distance > 0) {
-        // wait for the scroll to settle, so a smooth jump passing through is never cut short
-        window.clearTimeout(idle);
-        idle = window.setTimeout(() => {
-          const now = section.current?.getBoundingClientRect();
-          if (!now || now.bottom >= 0 || playedRef.current) return;
-          playedRef.current = true;
-          collapseTo.current = window.scrollY - distance;
-          setPlayed(true);
-        }, 160);
-      } else if (playedRef.current && r.top > window.innerHeight) {
-        playedRef.current = false;
-        setPlayed(false);
-      }
-    };
-    window.addEventListener("scroll", check, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", check);
-      window.clearTimeout(idle);
-    };
-  }, [pinned, distance]);
   // the section just lost `distance` of height above the screen: move the page up the same amount.
   // The target was taken before it shrank, because the browser trims the scroll position as soon as
   // the page gets shorter.
@@ -129,8 +101,65 @@ export const ServicesTrack = () => {
   };
 
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
-  const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.3 });
+  const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.3, restDelta: 0.0005 });
   const x = useTransform(smooth, [0, 1], [0, -distance]);
+
+  // Play once: as soon as the track reaches its end on the way down, take out its extra scroll length
+  // (and shift the page to match, so nothing moves on screen). After that, scrolling back up passes
+  // the last panels standing still. While a smooth jump (a nav link, Skip) is passing through, wait
+  // for it to finish so it isn't cut short; real wheel, touch or key scrolling collapses at once.
+  useEffect(() => {
+    if (!pinned) return;
+    let lastInput = 0;
+    let lastScroll = 0;
+    let retry = 0;
+    const input = () => {
+      lastInput = performance.now();
+    };
+    const check = () => {
+      const el = section.current;
+      if (!el || distance <= 0) return;
+      const r = el.getBoundingClientRect();
+      if (!playedRef.current && r.bottom <= window.innerHeight + 1) {
+        const now = performance.now();
+        const user = now - lastInput < 600;
+        const settled = now - lastScroll > 150;
+        // the eased track must have caught up with the scroll, so it's already at its end when it locks
+        if ((user || settled) && scrollYProgress.get() >= 1 && smooth.get() >= 0.98) lock();
+        else {
+          window.clearTimeout(retry);
+          retry = window.setTimeout(check, 160);
+        }
+      } else if (playedRef.current && r.top > window.innerHeight) {
+        playedRef.current = false;
+        setPlayed(false);
+      }
+    };
+    const onScroll = () => {
+      lastScroll = performance.now();
+      check();
+    };
+    const lock = () => {
+      const el = section.current;
+      if (!el || playedRef.current) return;
+      if (el.getBoundingClientRect().bottom > window.innerHeight + 1) return;
+      playedRef.current = true;
+      collapseTo.current = window.scrollY - distance;
+      setPlayed(true);
+    };
+    window.addEventListener("wheel", input, { passive: true });
+    window.addEventListener("touchmove", input, { passive: true });
+    window.addEventListener("keydown", input);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", input);
+      window.removeEventListener("touchmove", input);
+      window.removeEventListener("keydown", input);
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(retry);
+    };
+  }, [pinned, distance, smooth, scrollYProgress]);
+
 
   const heading = (
     <div className="flex flex-wrap items-end justify-between gap-6">

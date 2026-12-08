@@ -116,7 +116,7 @@ const ServicesPage = () => {
   return (
     <div className="svc relative min-h-screen overflow-x-clip bg-svc-bg text-svc-text selection:bg-svc-accent/20">
       {/* the one nav: sticky, light and see-through, the same on the hero and below it */}
-      <header className={`fixed inset-x-0 top-0 z-30 border-b bg-svc-bg/70 backdrop-blur-md transition-[border-color,background-color] duration-300 ${scrolled ? "border-svc-border" : "border-transparent"}`}>
+      <header data-svc-fade className={`fixed inset-x-0 top-0 z-30 border-b bg-svc-bg/70 backdrop-blur-md transition-[border-color,background-color] duration-300 ${scrolled ? "border-svc-border" : "border-transparent"}`}>
         <div className={`${shell} flex items-center justify-between gap-4 py-3`}>
           <Link to="/" aria-label="Shajith Sasikumar, back to the 3D room" className={`font-unbounded rounded-md text-[22px] font-bold leading-none tracking-[-0.03em] text-svc-text ${focusRing}`}>
             Shajith<span className="text-svc-accent">.</span>
