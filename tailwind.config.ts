@@ -37,6 +37,8 @@ export default {
           muted: "rgb(var(--svc-text-muted) / <alpha-value>)",
           accent: "rgb(var(--svc-accent) / <alpha-value>)",
           "accent-hover": "rgb(var(--svc-accent-hover) / <alpha-value>)",
+          "accent-text": "rgb(var(--svc-accent-text) / <alpha-value>)",
+          "on-accent": "rgb(var(--svc-on-accent) / <alpha-value>)",
           tint: "rgb(var(--svc-accent-tint) / <alpha-value>)",
           ink: "rgb(var(--svc-ink) / <alpha-value>)",
           device: "rgb(var(--svc-device) / <alpha-value>)",

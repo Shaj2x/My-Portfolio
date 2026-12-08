@@ -134,13 +134,13 @@ export const RoomMonitor = () => {
               {fine && (
                 <>
                   <span className={`inline-flex items-center gap-1.5 transition-opacity ${dragged ? "opacity-60" : ""}`}>
-                    <Hand className="h-4 w-4 text-svc-accent" aria-hidden="true" /> Drag to look around
+                    <Hand className="h-4 w-4 text-svc-accent-text" aria-hidden="true" /> Drag to look around
                   </span>
                   <span className="h-3 w-px bg-svc-border" aria-hidden="true" />
                 </>
               )}
               <span className="inline-flex items-center gap-1.5">
-                <MousePointerClick className="h-4 w-4 text-svc-accent" aria-hidden="true" /> {fine ? "Click to step inside" : "Tap to step inside"}
+                <MousePointerClick className="h-4 w-4 text-svc-accent-text" aria-hidden="true" /> {fine ? "Click to step inside" : "Tap to step inside"}
               </span>
             </span>
           </div>

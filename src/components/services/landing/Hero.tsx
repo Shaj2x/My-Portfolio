@@ -84,7 +84,7 @@ export const Hero = () => {
             <motion.span className="block" {...rise(0.06)}>
               Shajith&rsquo;s
             </motion.span>
-            <motion.span className="block text-svc-accent" {...rise(0.12)}>
+            <motion.span className="block text-svc-accent-text" {...rise(0.12)}>
               Studio
             </motion.span>
             <span className="sr-only">: AI receptionists and websites for small businesses, by Shajith Sasikumar in Toronto, Ontario.</span>

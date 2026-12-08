@@ -39,7 +39,7 @@ export const LiveSite = ({ url, title }: { url: string; title: string }) => {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className={`inline-flex min-h-[36px] items-center gap-1 rounded-md px-2 text-[13px] font-semibold text-svc-accent transition-colors hover:bg-svc-tint ${focusRing}`}
+          className={`inline-flex min-h-[36px] items-center gap-1 rounded-md px-2 text-[13px] font-semibold text-svc-accent-text transition-colors hover:bg-svc-tint ${focusRing}`}
         >
           Open <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         </a>

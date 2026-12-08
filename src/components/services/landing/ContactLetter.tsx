@@ -66,11 +66,11 @@ export const ContactLetter = () => {
   if (status === "sent") {
     return (
       <div className={`${card} p-6 sm:p-10`} role="status">
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-svc-tint text-svc-accent">
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-svc-tint text-svc-accent-text">
           <Check className="h-6 w-6" aria-hidden="true" />
         </span>
         <p className="font-unbounded mt-6 text-[1.8rem] font-bold leading-[1.1] tracking-[-0.03em] text-svc-text">
-          Sent. <span className="text-svc-accent">Thanks{name.trim() ? `, ${name.trim().split(" ")[0]}` : ""}.</span>
+          Sent. <span className="text-svc-accent-text">Thanks{name.trim() ? `, ${name.trim().split(" ")[0]}` : ""}.</span>
         </p>
         <p className="mt-3 text-base leading-[1.6] text-svc-secondary">
           Your message is in my inbox. I'll reply to {email.trim() || "you"} myself, usually within a day or two.
@@ -128,7 +128,7 @@ export const ContactLetter = () => {
               aria-pressed={on}
               onClick={() => setSubject(on ? "" : t)}
               className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 text-[14px] font-medium leading-none transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] ${focusRing} ${
-                on ? "border-svc-accent bg-svc-accent text-white" : "border-svc-border bg-svc-surface text-svc-secondary hover:border-svc-accent/50 hover:text-svc-accent"
+                on ? "border-svc-accent bg-svc-accent text-svc-on-accent" : "border-svc-border bg-svc-surface text-svc-secondary hover:border-svc-accent/50 hover:text-svc-accent-text"
               }`}
             >
               {on && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -152,7 +152,7 @@ export const ContactLetter = () => {
       {status === "error" && (
         <p className="mt-5 rounded-xl border border-svc-border bg-svc-bg px-4 py-3 text-[15px] leading-[1.5] text-svc-text" role="alert">
           That didn't go through.{" "}
-          <a href={gmail} target="_blank" rel="noopener noreferrer" className={`font-semibold text-svc-accent underline underline-offset-4 ${focusRing}`}>
+          <a href={gmail} target="_blank" rel="noopener noreferrer" className={`font-semibold text-svc-accent-text underline underline-offset-4 ${focusRing}`}>
             Send the same email with Gmail
           </a>{" "}
           instead, or try again.
@@ -173,11 +173,11 @@ export const ContactLetter = () => {
           </span>
         </button>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] font-medium text-svc-secondary">
-          <a href={mailto} className={`inline-flex min-h-[44px] items-center underline-offset-4 hover:text-svc-accent hover:underline ${focusRing}`}>
+          <a href={mailto} className={`inline-flex min-h-[44px] items-center underline-offset-4 hover:text-svc-accent-text hover:underline ${focusRing}`}>
             or use your email app
           </a>
-          <button type="button" onClick={copy} className={`inline-flex min-h-[44px] items-center gap-1.5 underline-offset-4 hover:text-svc-accent hover:underline ${focusRing}`}>
-            {copied ? <Check className="h-4 w-4 text-svc-accent" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+          <button type="button" onClick={copy} className={`inline-flex min-h-[44px] items-center gap-1.5 underline-offset-4 hover:text-svc-accent-text hover:underline ${focusRing}`}>
+            {copied ? <Check className="h-4 w-4 text-svc-accent-text" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
             {copied ? "Copied" : "Copy my address"}
           </button>
         </div>

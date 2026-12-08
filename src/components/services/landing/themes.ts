@@ -1,0 +1,120 @@
+/*
+ * The services page's colour schemes. Each one is three colours (a background, an accent, and a
+ * dark colour that's the text and band on light schemes, or the text on dark ones); every other
+ * token is worked out from those three, keeping text readable: where an accent is too light to read
+ * as text, a deeper shade of it is used for text, and buttons get whichever of black or white
+ * reads best on the accent. "Cobalt Ice" is the page's own palette (the values in index.css).
+ */
+
+export type Theme = { id: string; name: string; bg: string; accent: string; dark: string };
+
+export const THEMES: Theme[] = [
+  { id: "cobalt-ice", name: "Cobalt Ice", bg: "#EAEFFF", accent: "#2F4BFF", dark: "#0F185C" },
+  { id: "electric-peach", name: "Electric Peach", bg: "#FFF1E8", accent: "#E8431F", dark: "#1B1B3A" },
+  { id: "matcha-latte", name: "Matcha Latte", bg: "#F1F3E4", accent: "#5E7F22", dark: "#2D2A24" },
+  { id: "bubblegum-ink", name: "Bubblegum Ink", bg: "#FFEAF4", accent: "#D1157A", dark: "#1A1033" },
+  { id: "arctic-aurora", name: "Arctic Aurora", bg: "#E9FBF6", accent: "#008C78", dark: "#2A1B5C" },
+  { id: "butter-cocoa", name: "Butter & Cocoa", bg: "#FFF6D6", accent: "#8B4A2B", dark: "#2B1A12" },
+  { id: "cyber-grape", name: "Cyber Grape", bg: "#160B2E", accent: "#00E5FF", dark: "#F3EEFF" },
+  { id: "tangerine-teal", name: "Tangerine Teal", bg: "#EEF7F6", accent: "#F26B1D", dark: "#083D44" },
+  { id: "desert-rose", name: "Desert Rose", bg: "#F7ECE8", accent: "#B23A48", dark: "#3B2C2A" },
+  { id: "royal-gold", name: "Royal Gold", bg: "#0B1340", accent: "#F5C542", dark: "#F5F0E1" },
+  { id: "pistachio-plum", name: "Pistachio Plum", bg: "#EEF4E6", accent: "#5B2A86", dark: "#1E2A1A" },
+  { id: "oxblood-paper", name: "Oxblood Paper", bg: "#F2EDE4", accent: "#7A1628", dark: "#1C1A17" },
+  { id: "neon-mint", name: "Neon Mint", bg: "#0C0F0E", accent: "#3DFFA2", dark: "#E8FFF4" },
+];
+
+type RGB = [number, number, number];
+const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
+const mix = (a: RGB, b: RGB, t: number): RGB => a.map((v, i) => Math.round(v + (b[i] - v) * t)) as RGB;
+const lum = (c: RGB) => {
+  const [r, g, b] = c.map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+export const contrast = (a: RGB, b: RGB) => {
+  const x = lum(a);
+  const y = lum(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+const WHITE: RGB = [255, 255, 255];
+const BLACK: RGB = [10, 10, 10];
+/** move `c` toward `to` until it reads at `min` against every colour in `on` */
+const readable = (c: RGB, to: RGB, on: RGB[], min = 4.5): RGB => {
+  for (let t = 0; t <= 1; t += 0.04) {
+    const m = mix(c, to, t);
+    if (on.every((o) => contrast(m, o) >= min)) return m;
+  }
+  return to;
+};
+const v = (c: RGB) => c.join(" ");
+
+export const isDark = (t: Theme) => lum(hex(t.bg)) < 0.2;
+
+/** the CSS variables for a theme, as RGB channels; the page's own theme needs none */
+export function themeVars(t: Theme): Record<string, string> {
+  if (t.id === "cobalt-ice") return {};
+  const bg = hex(t.bg);
+  const accent = hex(t.accent);
+  const dark = hex(t.dark);
+  const onAccent = contrast(WHITE, accent) >= contrast(BLACK, accent) ? WHITE : BLACK;
+  if (isDark(t)) {
+    const text = dark;
+    const surface = mix(bg, text, 0.06);
+    return {
+      "--svc-bg": v(bg),
+      "--svc-surface": v(surface),
+      "--svc-border": v(mix(bg, text, 0.16)),
+      "--svc-text": v(text),
+      "--svc-text-secondary": v(readable(mix(text, bg, 0.25), text, [bg, surface])),
+      "--svc-text-muted": v(readable(mix(text, bg, 0.42), text, [bg, surface])),
+      "--svc-accent": v(accent),
+      "--svc-accent-hover": v(mix(accent, WHITE, 0.18)),
+      "--svc-accent-text": v(readable(accent, WHITE, [bg, surface])),
+      "--svc-on-accent": v(onAccent),
+      "--svc-accent-tint": v(mix(bg, accent, 0.16)),
+      "--svc-ink": v(mix(bg, [0, 0, 0], 0.55)),
+      "--svc-device": v(mix(bg, text, 0.2)),
+      // the band runs in the accent, with the page's dark colour as its text
+      "--svc-navy": v(accent),
+    };
+  }
+  const text = mix(dark, [0, 0, 0], 0.2);
+  const surface = mix(bg, WHITE, 0.75);
+  return {
+    "--svc-bg": v(bg),
+    "--svc-surface": v(surface),
+    "--svc-border": v(mix(bg, dark, 0.12)),
+    "--svc-text": v(text),
+    "--svc-text-secondary": v(readable(mix(text, bg, 0.3), text, [bg, surface], 6)),
+    "--svc-text-muted": v(readable(mix(text, bg, 0.45), text, [bg, surface])),
+    "--svc-accent": v(accent),
+    "--svc-accent-hover": v(mix(accent, BLACK, 0.15)),
+    "--svc-accent-text": v(readable(accent, dark, [bg, surface, mix(bg, accent, 0.14)])),
+    "--svc-on-accent": v(onAccent),
+    "--svc-accent-tint": v(mix(bg, accent, 0.14)),
+    "--svc-ink": v(mix(dark, [0, 0, 0], 0.45)),
+    "--svc-device": v(dark),
+    "--svc-navy": v(dark),
+  };
+}
+
+const KEY = "svc-theme";
+export const loadThemeId = () => {
+  try {
+    return window.localStorage.getItem(KEY) ?? THEMES[0].id;
+  } catch {
+    return THEMES[0].id;
+  }
+};
+export const saveThemeId = (id: string) => {
+  try {
+    window.localStorage.setItem(KEY, id);
+  } catch {
+    // private mode: the choice just isn't remembered
+  }
+};
+/** fired on the page whenever the scheme changes, so the silk can repaint in the new colours */
+export const THEME_CHANGE = "svc:theme";
