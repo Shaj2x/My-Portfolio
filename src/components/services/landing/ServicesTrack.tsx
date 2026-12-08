@@ -1,15 +1,20 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { ChevronsDown } from "lucide-react";
 import { services } from "@/data/portfolio";
 import { AutomationLanes, BrandKit, CustomAI, ReceptionistCall, VoiceAgent, WebsiteBuild } from "@/components/services/ServiceDemos";
 import { useMedia } from "./motion";
-import { accentWord, eyebrow, h2, tag } from "./ui";
+import { accentWord, eyebrow, focusRing, h2, tag } from "./ui";
 
 /*
  * The six services as a pinned, sideways track: on a wide screen the section holds still while the
  * page scrolls, and the panels slide past right to left, each one showing its service working.
- * The scroll distance matches the track's width, so it moves at the speed you scroll. On phones,
- * and under reduced motion, it's a plain vertical list.
+ * The scroll distance matches the track's width, so it moves at the speed you scroll. It plays on
+ * the way down only: once you've scrolled past it and stopped, the extra scroll length is taken out
+ * (and the page shifted to match, so nothing moves on screen), leaving the last panels standing
+ * still, so going back up doesn't run it in reverse. It sets itself up again once you're back above
+ * it. A Skip button jumps straight to the next section. On phones, and under reduced motion, it's a
+ * plain vertical list.
  */
 
 const DEMOS: ReactNode[] = [<ReceptionistCall key="r" compact />, <AutomationLanes key="a" />, <WebsiteBuild key="w" />, <BrandKit key="b" />, <VoiceAgent key="v" />, <CustomAI key="c" />];
@@ -73,6 +78,56 @@ export const ServicesTrack = () => {
     };
   }, [pinned]);
 
+  // played: the track has been scrolled past, so it rests on its last panels and is only one screen tall
+  const [played, setPlayed] = useState(false);
+  const playedRef = useRef(false);
+  /** where the page should sit once the section is shorter, worked out before it shrinks */
+  const collapseTo = useRef<number | null>(null);
+  useEffect(() => {
+    if (!pinned) return;
+    let idle = 0;
+    const check = () => {
+      const el = section.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (!playedRef.current && r.bottom < 0 && distance > 0) {
+        // wait for the scroll to settle, so a smooth jump passing through is never cut short
+        window.clearTimeout(idle);
+        idle = window.setTimeout(() => {
+          const now = section.current?.getBoundingClientRect();
+          if (!now || now.bottom >= 0 || playedRef.current) return;
+          playedRef.current = true;
+          collapseTo.current = window.scrollY - distance;
+          setPlayed(true);
+        }, 160);
+      } else if (playedRef.current && r.top > window.innerHeight) {
+        playedRef.current = false;
+        setPlayed(false);
+      }
+    };
+    window.addEventListener("scroll", check, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.clearTimeout(idle);
+    };
+  }, [pinned, distance]);
+  // the section just lost `distance` of height above the screen: move the page up the same amount.
+  // The target was taken before it shrank, because the browser trims the scroll position as soon as
+  // the page gets shorter.
+  useLayoutEffect(() => {
+    if (played && collapseTo.current !== null) {
+      window.scrollTo({ top: Math.max(0, collapseTo.current), behavior: "instant" as ScrollBehavior });
+      collapseTo.current = null;
+    }
+  }, [played]);
+
+  const skip = () => {
+    const next = document.getElementById("process");
+    if (!next) return;
+    next.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    history.replaceState(null, "", "#process");
+  };
+
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
   const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.3 });
   const x = useTransform(smooth, [0, 1], [0, -distance]);
@@ -85,7 +140,16 @@ export const ServicesTrack = () => {
           Six things I set up <span className={accentWord}>for you</span>
         </h2>
       </div>
-      {pinned && <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-svc-muted">Keep scrolling →</p>}
+      <div className="flex items-center gap-4">
+        {pinned && !played && <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-svc-muted">Keep scrolling →</p>}
+        <button
+          type="button"
+          onClick={skip}
+          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-svc-border bg-svc-surface px-3.5 text-[13px] font-semibold text-svc-secondary transition-[border-color,color,transform] duration-150 hover:border-svc-accent/50 hover:text-svc-accent active:scale-[0.97] ${focusRing}`}
+        >
+          Skip <ChevronsDown className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 
@@ -105,17 +169,17 @@ export const ServicesTrack = () => {
   }
 
   return (
-    <section id="build" ref={section} className="relative scroll-mt-0" style={{ height: `calc(100vh + ${distance}px)` }}>
+    <section id="build" ref={section} className="relative scroll-mt-0" style={{ height: played ? "100vh" : `calc(100vh + ${distance}px)` }}>
       <div className="sticky top-0 flex h-screen flex-col justify-center gap-8 overflow-hidden pt-16">
         <div className="mx-auto w-full max-w-[1200px] px-8">{heading}</div>
-        <motion.div ref={track} className="flex w-max gap-6 pl-[max(2rem,calc((100vw-1200px)/2+2rem))] pr-[10vw]" style={{ x }}>
+        <motion.div ref={track} className="flex w-max gap-6 pl-[max(2rem,calc((100vw-1200px)/2+2rem))] pr-[10vw]" style={{ x: played ? -distance : x }}>
           {services.map((_, i) => (
             <Panel key={i} i={i} wide />
           ))}
         </motion.div>
         <div className="mx-auto h-px w-full max-w-[1200px] px-8">
           <div className="h-px w-full bg-svc-border">
-            <motion.div className="h-px w-full origin-left bg-svc-accent" style={{ scaleX: smooth }} />
+            <motion.div className="h-px w-full origin-left bg-svc-accent" style={{ scaleX: played ? 1 : smooth }} />
           </div>
         </div>
       </div>
