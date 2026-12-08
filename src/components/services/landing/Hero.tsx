@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { RoomMonitor } from "./RoomMonitor";
+import { ENTER_ROOM, RoomMonitor } from "./RoomMonitor";
 import { Silk } from "./Silk";
 import { EASE_OUT } from "./motion";
 import { btnPrimary, tag } from "./ui";
@@ -31,7 +31,7 @@ const RING_PERIOD = 18; // seconds for one ring to travel out
 const SignalRings = () => {
   const reduce = useReducedMotion();
   return (
-    <svg className="pointer-events-none absolute left-1/2 text-svc-accent top-[56%] h-[3000px] w-[3000px] -translate-x-1/2 -translate-y-1/2" viewBox="0 0 3000 3000" fill="none" aria-hidden="true">
+    <svg data-svc-fade className="pointer-events-none absolute left-1/2 text-svc-accent top-[56%] h-[3000px] w-[3000px] -translate-x-1/2 -translate-y-1/2" viewBox="0 0 3000 3000" fill="none" aria-hidden="true">
       {reduce
         ? [260, 420, 580, 740, 900].map((r, i) => <circle key={r} cx={1500} cy={1500} r={r} stroke="currentColor" strokeOpacity={0.26 - i * 0.04} strokeWidth={1.5} />)
         : Array.from({ length: RING_COUNT }, (_, i) => (
@@ -65,13 +65,13 @@ export const Hero = () => {
     reduce ? {} : { initial: { opacity: 0, transform: "translateY(24px)" }, animate: { opacity: 1, transform: "translateY(0px)" }, transition: { duration: 0.7, ease: EASE_OUT, delay } };
 
   return (
-    <section className="relative overflow-hidden bg-svc-bg text-svc-text">
+    <section data-svc-hero className="relative overflow-hidden bg-svc-bg text-svc-text">
       <Silk />
       <SignalRings />
 
       <div className="relative z-10 mx-auto max-w-[1200px] px-5 pt-28 sm:px-8 sm:pt-32">
         <div className="text-center">
-          <motion.div className="relative isolate z-10 mx-auto flex w-fit flex-wrap justify-center gap-2" {...rise(0)}>
+          <motion.div data-svc-fade className="relative isolate z-10 mx-auto flex w-fit flex-wrap justify-center gap-2" {...rise(0)}>
             <Halo className="-inset-x-8 -inset-y-1" blur="blur-md" />
             {["AI receptionists", "Websites", "For small businesses"].map((t) => (
               <span key={t} className={`${tag} whitespace-nowrap px-4 py-1.5 sm:text-[14px]`}>
@@ -79,7 +79,7 @@ export const Hero = () => {
               </span>
             ))}
           </motion.div>
-          <h1 className="font-unbounded relative isolate mx-auto mt-6 w-fit text-[13vw] font-bold leading-[0.98] tracking-[-0.04em] sm:text-[6.5rem] lg:text-[8rem]">
+          <h1 data-svc-fade className="font-unbounded relative isolate mx-auto mt-6 w-fit text-[13vw] font-bold leading-[0.98] tracking-[-0.04em] sm:text-[6.5rem] lg:text-[8rem]">
             <Halo className="-inset-x-12 -inset-y-6" />
             <motion.span className="block" {...rise(0.06)}>
               Shajith&rsquo;s
@@ -92,13 +92,22 @@ export const Hero = () => {
         </div>
 
         {/* the room, live on the monitor: drag to look, click to go in */}
-        <motion.div className="relative isolate mx-auto mt-10 max-w-[860px] sm:mt-12" {...rise(0.2)}>
+        <motion.div data-svc-zoom-layer className="relative isolate mx-auto mt-10 max-w-[860px] sm:mt-12" {...rise(0.2)}>
           <Halo className="-inset-8" />
           <RoomMonitor />
         </motion.div>
-        <motion.div className="relative isolate mx-auto mb-12 mt-6 flex w-fit max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-3" {...rise(0.28)}>
+        <motion.div data-svc-fade className="relative isolate mx-auto mb-12 mt-6 flex w-fit max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-3" {...rise(0.28)}>
           <Halo className="-inset-x-10 -inset-y-5" />
-          <Link to="/" className={`group ${btnPrimary} min-h-[52px] pr-2`}>
+          <Link
+            to="/"
+            onClick={(e) => {
+              // a plain click zooms into the monitor first; new-tab clicks behave as links do
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              window.dispatchEvent(new Event(ENTER_ROOM));
+            }}
+            className={`group ${btnPrimary} min-h-[52px] pr-2`}
+          >
             Step into my room
             <span className="grid h-9 w-9 place-items-center rounded-full bg-white/15 transition-transform duration-200 group-hover:translate-x-0.5">
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

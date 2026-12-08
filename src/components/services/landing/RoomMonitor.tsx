@@ -10,8 +10,14 @@ import type { PlainRoomHandle } from "@/components/room/createPlainRoom";
  * the screen says so, and the button under the monitor does the same for keyboards. The room stops
  * drawing while the monitor is scrolled out of sight.
  */
+/** fired by the hero's "Step into my room" button: zoom into the monitor, then go in */
+export const ENTER_ROOM = "svc:enter-room";
+
 export const RoomMonitor = () => {
   const ref = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
+  const entering = useRef(false);
   const navigate = useNavigate();
   const [shown, setShown] = useState(false);
   const [dragged, setDragged] = useState(false);
@@ -47,6 +53,59 @@ export const RoomMonitor = () => {
     };
   }, []);
 
+  /**
+   * Step inside: the monitor flies toward you until its screen fills the window (everything else on
+   * the page fades away), the picture dips to dark, and the room page takes over. Under reduced motion
+   * it goes straight in.
+   */
+  const enter = () => {
+    if (entering.current) return;
+    entering.current = true;
+    const wrap = root.current;
+    const scr = screen.current;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!wrap || !scr || reduce || typeof wrap.animate !== "function") {
+      navigate("/");
+      return;
+    }
+    const w = wrap.getBoundingClientRect();
+    const r = scr.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    // cover the whole window with the screen, with a little to spare so no bezel shows at the edges
+    const scale = Math.max(window.innerWidth / r.width, window.innerHeight / r.height) * 1.04;
+    wrap.style.transformOrigin = `${cx - w.left}px ${cy - w.top}px`;
+    document.documentElement.classList.add("svc-entering");
+    const zoom = wrap.animate(
+      [{ transform: "translate(0px, 0px) scale(1)" }, { transform: `translate(${window.innerWidth / 2 - cx}px, ${window.innerHeight / 2 - cy}px) scale(${scale})` }],
+      { duration: 950, easing: "cubic-bezier(0.77, 0, 0.175, 1)", fill: "forwards" },
+    );
+    // a dip to dark at the end, so the cut to the room page is clean
+    const veil = document.createElement("div");
+    veil.setAttribute("aria-hidden", "true");
+    veil.style.cssText = "position:fixed;inset:0;z-index:100;pointer-events:none;background:rgb(var(--svc-ink));opacity:0";
+    document.body.appendChild(veil);
+    veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 780, easing: "ease-in-out", fill: "forwards" });
+    zoom.finished
+      .catch(() => undefined)
+      .then(() => window.setTimeout(() => {
+        navigate("/");
+        document.documentElement.classList.remove("svc-entering");
+        veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: 150, easing: "ease-out", fill: "forwards" }).finished.finally(() => veil.remove());
+      }, 90));
+  };
+
+  useEffect(() => {
+    const go = () => enter();
+    window.addEventListener(ENTER_ROOM, go);
+    return () => {
+      window.removeEventListener(ENTER_ROOM, go);
+      document.documentElement.classList.remove("svc-entering");
+    };
+    // enter only reads refs and navigate
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const onDown = (e: PointerEvent) => {
     down.current = { x: e.clientX, y: e.clientY };
   };
@@ -54,14 +113,14 @@ export const RoomMonitor = () => {
     const d = down.current;
     down.current = null;
     if (!d) return;
-    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) navigate("/");
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) enter();
     else setDragged(true);
   };
 
   return (
-    <div className="relative mx-auto w-full max-w-[1040px]">
+    <div ref={root} className="relative mx-auto w-full max-w-[1040px]">
       <div className="relative rounded-[18px] bg-svc-device p-[10px] shadow-[0_40px_80px_-30px_rgb(var(--svc-device)/0.55)] sm:p-[14px]">
-        <div className="group relative aspect-[16/10] overflow-hidden rounded-[8px] bg-svc-tint">
+        <div ref={screen} className="group relative aspect-[16/10] overflow-hidden rounded-[8px] bg-svc-tint">
           <div
             ref={ref}
             onPointerDown={onDown}
@@ -70,7 +129,7 @@ export const RoomMonitor = () => {
             aria-hidden="true"
           />
           {/* the hint: always on, so nobody misses that the screen is the way in */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-3 sm:p-5">
+          <div data-svc-fade className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-3 sm:p-5">
             <span className="inline-flex items-center gap-3 whitespace-nowrap rounded-full bg-svc-surface/90 px-4 py-2 text-[12px] font-medium text-svc-text shadow-svc-card backdrop-blur-md sm:text-[14px]">
               {fine && (
                 <>
@@ -86,7 +145,7 @@ export const RoomMonitor = () => {
             </span>
           </div>
           {/* a live tag in the corner */}
-          <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-svc-surface/90 px-2.5 py-1 text-[12px] font-medium text-svc-text sm:left-5 sm:top-5" aria-hidden="true">
+          <span data-svc-fade className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-svc-surface/90 px-2.5 py-1 text-[12px] font-medium text-svc-text sm:left-5 sm:top-5" aria-hidden="true">
             <span className="h-1.5 w-1.5 rounded-full bg-svc-success" /> Live 3D · my actual room
           </span>
         </div>
