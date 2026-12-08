@@ -31,7 +31,7 @@ const Panel = ({ i, wide }: { i: number; wide: boolean }) => {
     >
       <div className={`grid min-w-0 flex-1 gap-8 ${wide ? "grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-center" : ""}`}>
         <div className="min-w-0">
-          <span className="font-condensed block text-[5rem] font-black leading-[0.8] text-svc-accent sm:text-[7rem]">{String(i + 1).padStart(2, "0")}</span>
+          <span className="font-condensed block text-[5rem] font-black leading-[0.8] text-svc-accent-text sm:text-[7rem]">{String(i + 1).padStart(2, "0")}</span>
           <h3 className="mt-6 text-[1.9rem] font-bold leading-[1.08] tracking-[-0.02em] text-svc-text sm:text-[2.4rem]">{s.title}</h3>
           <p className="mt-4 max-w-[42ch] text-[17px] leading-[1.6] text-svc-secondary">{s.description}</p>
           <ul className="mt-6 flex flex-wrap gap-2">
@@ -174,7 +174,7 @@ export const ServicesTrack = () => {
         <button
           type="button"
           onClick={skip}
-          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-svc-border bg-svc-surface px-3.5 text-[13px] font-semibold text-svc-secondary transition-[border-color,color,transform] duration-150 hover:border-svc-accent/50 hover:text-svc-accent active:scale-[0.97] ${focusRing}`}
+          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-svc-border bg-svc-surface px-3.5 text-[13px] font-semibold text-svc-secondary transition-[border-color,color,transform] duration-150 hover:border-svc-accent/50 hover:text-svc-accent-text active:scale-[0.97] ${focusRing}`}
         >
           Skip <ChevronsDown className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

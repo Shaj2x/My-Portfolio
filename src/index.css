@@ -128,6 +128,10 @@
     --svc-text-muted: 107 107 115;
     --svc-accent: 47 75 255;
     --svc-accent-hover: 34 56 217;
+    /* the accent as text: the same colour, or a deeper one where the accent is too light to read */
+    --svc-accent-text: 47 75 255;
+    /* text sitting on the accent (buttons, chosen chips) */
+    --svc-on-accent: 255 255 255;
     --svc-accent-tint: 220 227 255;
     --svc-ink: 13 14 17;
     /* the monitor around the 3D room: a deep navy, so it stands off the light blue */

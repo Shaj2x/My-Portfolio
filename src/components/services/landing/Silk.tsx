@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
+import { THEME_CHANGE } from "./themes";
 
 /*
  * A light blue silk ground: soft diagonal folds with a pearly sheen, drifting slowly, drawn by one small
@@ -14,6 +15,9 @@ const FRAG = `
 precision highp float;
 uniform vec2 uRes;
 uniform float uTime;
+uniform vec3 uShadow;
+uniform vec3 uLit;
+uniform float uSheen;
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
@@ -42,10 +46,8 @@ void main(){
   // silk's long narrow sheen
   vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
   float spec = pow(clamp(dot(n, H), 0.0, 1.0), 34.0);
-  vec3 shadow = vec3(0.80, 0.84, 0.97);
-  vec3 lit    = vec3(0.95, 0.965, 1.0);
-  vec3 col = mix(shadow, lit, smoothstep(0.25, 0.98, diff));
-  col += spec * 0.14;
+  vec3 col = mix(uShadow, uLit, smoothstep(0.25, 0.98, diff));
+  col += spec * uSheen;
   // a soft lift toward the middle, and fine grain so it never bands
   col *= mix(0.97, 1.02, 1.0 - distance(uv, vec2(0.5, 0.45)) * 0.5);
   col += (hash(gl_FragCoord.xy + t) - 0.5) / 255.0 * 2.0;
@@ -81,6 +83,28 @@ export const Silk = () => {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const uRes = gl.getUniformLocation(prog, "uRes");
     const uTime = gl.getUniformLocation(prog, "uTime");
+    const uShadow = gl.getUniformLocation(prog, "uShadow");
+    const uLit = gl.getUniformLocation(prog, "uLit");
+    const uSheen = gl.getUniformLocation(prog, "uSheen");
+    // the cloth's colours come from the page's colour scheme: lit folds lean toward white, shaded
+    // folds toward the scheme's dark colour (on dark schemes, toward black, with a softer sheen)
+    const paint = () => {
+      const css = getComputedStyle(canvas);
+      const read = (name: string) => css.getPropertyValue(name).trim().split(/\s+/).map((n) => Number(n) / 255);
+      const bg = read("--svc-bg");
+      const ink = read("--svc-navy");
+      if (bg.length !== 3 || bg.some(Number.isNaN)) return;
+      const lum = 0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2];
+      const mixTo = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
+      const dark = lum < 0.35;
+      const text = read("--svc-text");
+      const lit = dark ? mixTo(bg, text, 0.1) : mixTo(bg, [1, 1, 1], 0.4);
+      const shade = dark ? mixTo(bg, [0, 0, 0], 0.4) : mixTo(bg, ink.length === 3 ? ink : [0, 0, 0], 0.13);
+      gl.uniform3f(uShadow, shade[0], shade[1], shade[2]);
+      gl.uniform3f(uLit, lit[0], lit[1], lit[2]);
+      gl.uniform1f(uSheen, dark ? 0.05 : 0.14);
+    };
+    paint();
 
     // silk is soft: half resolution is plenty and keeps it cheap
     const SCALE = 0.5;
@@ -118,12 +142,18 @@ export const Silk = () => {
     });
     io.observe(canvas);
     document.addEventListener("visibilitychange", kick);
+    const repaint = () => {
+      paint();
+      if (reduce) draw(20);
+    };
+    window.addEventListener(THEME_CHANGE, repaint);
     kick();
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", kick);
+      window.removeEventListener(THEME_CHANGE, repaint);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, [reduce]);

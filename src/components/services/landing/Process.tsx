@@ -38,7 +38,7 @@ export const Process = () => {
               aria-hidden="true"
             />
             <div>
-              <p className={`text-[13px] font-semibold uppercase tracking-[0.08em] transition-colors duration-500 ${lit ? "text-svc-accent" : "text-svc-muted"}`}>
+              <p className={`text-[13px] font-semibold uppercase tracking-[0.08em] transition-colors duration-500 ${lit ? "text-svc-accent-text" : "text-svc-muted"}`}>
                 {String(i + 1).padStart(2, "0")} · {s.when}
               </p>
               <p className={`mt-2 text-[1.6rem] font-bold leading-[1.1] tracking-[-0.02em] transition-colors duration-500 sm:text-[2rem] ${lit ? "text-svc-text" : "text-svc-muted"}`}>{s.title}</p>

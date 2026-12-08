@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { Github, Linkedin, Mail, Phone } from "lucide-react";
@@ -11,6 +11,8 @@ import { ServicesTrack } from "@/components/services/landing/ServicesTrack";
 import { Process } from "@/components/services/landing/Process";
 import { EASE_OUT, Marquee } from "@/components/services/landing/motion";
 import { Rings } from "@/components/services/landing/Rings";
+import { ThemePicker } from "@/components/services/landing/ThemePicker";
+import { THEMES, THEME_CHANGE, loadThemeId, saveThemeId, themeVars } from "@/components/services/landing/themes";
 import { accentWord, body, btnPrimary, btnSecondary, card, eyebrow, focusRing, h2, section, shell } from "@/components/services/landing/ui";
 
 /*
@@ -74,6 +76,16 @@ const ServicesPage = () => {
   const reduce = useReducedMotion();
   const formId = useId();
   const [scrolled, setScrolled] = useState(false);
+  // the colour scheme: remembered per browser, applied as CSS variables on the page
+  const [themeId, setThemeId] = useState(loadThemeId);
+  const theme = THEMES.find((t) => t.id === themeId) ?? THEMES[0];
+  const pickTheme = (id: string) => {
+    setThemeId(id);
+    saveThemeId(id);
+  };
+  useEffect(() => {
+    window.dispatchEvent(new Event(THEME_CHANGE));
+  }, [themeId]);
 
   useEffect(() => {
     // the nav draws its bottom line once the page has moved
@@ -114,12 +126,13 @@ const ServicesPage = () => {
   }, []);
 
   return (
-    <div className="svc relative min-h-screen overflow-x-clip bg-svc-bg text-svc-text selection:bg-svc-accent/20">
+    <div className="svc relative min-h-screen overflow-x-clip bg-svc-bg text-svc-text selection:bg-svc-accent/20" style={themeVars(theme) as CSSProperties}>
+      <ThemePicker value={theme.id} onChange={pickTheme} />
       {/* the one nav: sticky, light and see-through, the same on the hero and below it */}
       <header data-svc-fade className={`fixed inset-x-0 top-0 z-30 border-b bg-svc-bg/70 backdrop-blur-md transition-[border-color,background-color] duration-300 ${scrolled ? "border-svc-border" : "border-transparent"}`}>
         <div className={`${shell} flex items-center justify-between gap-4 py-3`}>
           <Link to="/" aria-label="Shajith Sasikumar, back to the 3D room" className={`font-unbounded rounded-md text-[22px] font-bold leading-none tracking-[-0.03em] text-svc-text ${focusRing}`}>
-            Shajith<span className="text-svc-accent">.</span>
+            Shajith<span className="text-svc-accent-text">.</span>
           </Link>
           <nav aria-label="On this page" className="hidden items-center gap-8 text-[15px] font-medium text-svc-secondary md:flex">
             {[
@@ -260,7 +273,7 @@ const ServicesPage = () => {
                   { href: profile.github, icon: Github, l: "GitHub" },
                 ].map((c) => (
                   <li key={c.l}>
-                    <a href={c.href} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-[44px] items-center gap-2 font-medium text-svc-secondary transition-colors hover:text-svc-accent ${focusRing}`}>
+                    <a href={c.href} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-[44px] items-center gap-2 font-medium text-svc-secondary transition-colors hover:text-svc-accent-text ${focusRing}`}>
                       <c.icon className="h-4 w-4" aria-hidden="true" /> {c.l}
                     </a>
                   </li>
@@ -275,7 +288,7 @@ const ServicesPage = () => {
       <footer className="relative z-10 border-t border-svc-border bg-svc-bg">
         <div className={`${shell} flex flex-wrap items-center justify-between gap-3 py-6 text-[15px] text-svc-muted`}>
           <p>Shajith Sasikumar · Toronto, Ontario · {new Date().getFullYear()}</p>
-          <Link to="/" className={`inline-flex min-h-[44px] items-center rounded-sm font-medium text-svc-secondary transition-colors hover:text-svc-accent ${focusRing}`}>
+          <Link to="/" className={`inline-flex min-h-[44px] items-center rounded-sm font-medium text-svc-secondary transition-colors hover:text-svc-accent-text ${focusRing}`}>
             Back to the 3D room
           </Link>
         </div>

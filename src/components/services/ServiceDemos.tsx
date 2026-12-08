@@ -42,7 +42,7 @@ export const ReceptionistCall = ({ compact = false }: { compact?: boolean }) => 
   return (
     <div className="relative overflow-hidden bg-svc-ink text-white">
       <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
-        <span className="relative grid h-9 w-9 place-items-center rounded-full bg-svc-accent text-white">
+        <span className="relative grid h-9 w-9 place-items-center rounded-full bg-svc-accent text-svc-on-accent">
           <Phone className="h-4 w-4" aria-hidden="true" />
           {!reduce && !booked && <span className="absolute inset-0 animate-ping rounded-full bg-svc-accent/50" aria-hidden="true" />}
         </span>
@@ -66,7 +66,7 @@ export const ReceptionistCall = ({ compact = false }: { compact?: boolean }) => 
           <p
             key={i}
             className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-[15px] leading-snug motion-safe:animate-[bubble-in_320ms_cubic-bezier(0.23,1,0.32,1)] ${
-              line.from === "ai" ? "self-start rounded-bl-md bg-svc-accent text-white" : "self-end rounded-br-md bg-white/[0.12] text-white"
+              line.from === "ai" ? "self-start rounded-bl-md bg-svc-accent text-svc-on-accent" : "self-end rounded-br-md bg-white/[0.12] text-svc-on-accent"
             }`}
           >
             <span className="sr-only">{line.from === "ai" ? "AI receptionist: " : "Caller: "}</span>
@@ -109,7 +109,7 @@ export const AutomationLanes = () => {
       </div>
       <div className="ml-5 h-5 w-px bg-svc-accent/40" aria-hidden="true" />
       <div className="flex items-center gap-2 text-[15px] text-svc-text">
-        <span className="grid h-10 w-10 place-items-center rounded-full bg-svc-accent text-white shadow-svc-lift">
+        <span className="grid h-10 w-10 place-items-center rounded-full bg-svc-accent text-svc-on-accent shadow-svc-lift">
           <Bot className="h-5 w-5" aria-hidden="true" />
         </span>
         AI reads it and acts
@@ -117,7 +117,7 @@ export const AutomationLanes = () => {
       <ul className="ml-5 border-l border-svc-accent/40 pl-4 pt-2">
         {lanes.map((l) => (
           <li key={l.label} className={`${node} mt-2 px-3 py-2.5 text-[15px]`}>
-            <l.icon className="h-4 w-4 shrink-0 text-svc-accent" aria-hidden="true" /> {l.label}
+            <l.icon className="h-4 w-4 shrink-0 text-svc-accent-text" aria-hidden="true" /> {l.label}
           </li>
         ))}
       </ul>
@@ -144,12 +144,12 @@ export const AutomationLanes = () => {
         <div className={`${node} absolute left-0 top-1/2 -translate-y-1/2 px-2.5 py-2`}>
           <UserPlus className="h-3.5 w-3.5 text-svc-muted" aria-hidden="true" /> New lead
         </div>
-        <div className="absolute left-[32%] top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-svc-accent text-white shadow-svc-lift">
+        <div className="absolute left-[32%] top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-svc-accent text-svc-on-accent shadow-svc-lift">
           <Bot className="h-5 w-5" aria-hidden="true" />
         </div>
         {lanes.map((l) => (
           <div key={l.label} className={`${node} absolute right-0 -translate-y-1/2 px-2.5 py-2`} style={{ top: `${(l.y / 240) * 100}%`, left: "56%" }}>
-            <l.icon className="h-3.5 w-3.5 shrink-0 text-svc-accent" aria-hidden="true" />
+            <l.icon className="h-3.5 w-3.5 shrink-0 text-svc-accent-text" aria-hidden="true" />
             <span className="truncate">{l.label}</span>
           </div>
         ))}
@@ -177,7 +177,7 @@ export const WebsiteBuild = () => (
           <div className="h-2 w-full rounded-full bg-svc-border" />
           <div className="h-2 w-[85%] rounded-full bg-svc-border" />
         </div>
-        <div className="mt-4 inline-flex rounded-full bg-svc-accent px-3 py-1.5 text-[11px] font-semibold text-white">Book now</div>
+        <div className="mt-4 inline-flex rounded-full bg-svc-accent px-3 py-1.5 text-[11px] font-semibold text-svc-on-accent">Book now</div>
       </div>
       <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-svc-tint to-svc-accent/60 motion-safe:animate-[block-in_600ms_cubic-bezier(0.23,1,0.32,1)_120ms_both]" />
       <div className="grid grid-cols-3 gap-2 sm:col-span-2">
@@ -201,7 +201,7 @@ const SWATCHES = [
 ];
 export const BrandKit = () => (
   <div className="grid gap-3 sm:grid-cols-[1fr_1.2fr]">
-    <div className="grid aspect-square place-items-center rounded-2xl bg-svc-accent text-svc-surface motion-safe:animate-[block-in_600ms_cubic-bezier(0.23,1,0.32,1)_both]">
+    <div className="grid aspect-square place-items-center rounded-2xl bg-svc-accent text-svc-on-accent motion-safe:animate-[block-in_600ms_cubic-bezier(0.23,1,0.32,1)_both]">
       <svg viewBox="0 0 80 80" className="h-24 w-24" aria-hidden="true">
         <circle cx="40" cy="40" r="30" fill="none" stroke="currentColor" strokeWidth="6" />
         <path d="M 26 48 L 40 26 L 54 48 Z" fill="currentColor" />
@@ -245,7 +245,7 @@ export const VoiceAgent = () => (
     <ul className="mt-5 space-y-2 text-[15px]">
       {["Asks what the caller needs", "Checks it against your services", "Books the meeting on your calendar"].map((t) => (
         <li key={t} className="flex items-center gap-2 text-svc-secondary">
-          <Check className="h-4 w-4 text-svc-accent" aria-hidden="true" /> {t}
+          <Check className="h-4 w-4 text-svc-accent-text" aria-hidden="true" /> {t}
         </li>
       ))}
     </ul>
@@ -259,7 +259,7 @@ export const CustomAI = () => (
       Which services did customers book most last month?
     </p>
     <div className="mt-3 max-w-[92%] rounded-2xl rounded-bl-md bg-svc-tint p-3.5 motion-safe:animate-[bubble-in_320ms_cubic-bezier(0.23,1,0.32,1)_350ms_both]">
-      <p className="flex items-center gap-1.5 text-[13px] font-semibold text-svc-accent">
+      <p className="flex items-center gap-1.5 text-[13px] font-semibold text-svc-accent-text">
         <Bot className="h-3.5 w-3.5" aria-hidden="true" /> From your booking data
       </p>
       <div className="mt-3 space-y-2">
