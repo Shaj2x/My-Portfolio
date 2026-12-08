@@ -22,6 +22,20 @@ export const THEMES: Theme[] = [
   { id: "pistachio-plum", name: "Pistachio Plum", bg: "#EEF4E6", accent: "#5B2A86", dark: "#1E2A1A" },
   { id: "oxblood-paper", name: "Oxblood Paper", bg: "#F2EDE4", accent: "#7A1628", dark: "#1C1A17" },
   { id: "neon-mint", name: "Neon Mint", bg: "#0C0F0E", accent: "#3DFFA2", dark: "#E8FFF4" },
+  // mid-tone: deeper, more coloured backgrounds than the near-white ones, still with dark text
+  { id: "periwinkle", name: "Periwinkle", bg: "#C7D0FF", accent: "#2B2FD9", dark: "#11134D" },
+  { id: "sage-clay", name: "Sage & Clay", bg: "#C3CCB4", accent: "#8A3B12", dark: "#1F2619" },
+  { id: "dusty-blue", name: "Dusty Blue", bg: "#A9BFD3", accent: "#0B3D91", dark: "#0B1C2E" },
+  { id: "apricot-navy", name: "Apricot & Navy", bg: "#F3C6A0", accent: "#1E3A8A", dark: "#2A160C" },
+  { id: "lavender-fog", name: "Lavender Fog", bg: "#C9BFE6", accent: "#5B21B6", dark: "#1E1533" },
+  { id: "seafoam", name: "Seafoam", bg: "#A8DCCB", accent: "#0F5E4C", dark: "#0B2620" },
+  { id: "rosewood", name: "Rosewood", bg: "#E8B4B8", accent: "#7F1D3A", dark: "#2B1218" },
+  { id: "mustard-teal", name: "Mustard & Teal", bg: "#E9C46A", accent: "#1F4E5F", dark: "#1D1A0E" },
+  { id: "stone-ember", name: "Stone & Ember", bg: "#CCC7BE", accent: "#B3360F", dark: "#1E1B18" },
+  { id: "matcha", name: "Matcha", bg: "#B9D08C", accent: "#2F4A12", dark: "#18210B" },
+  { id: "sky", name: "Sky", bg: "#9ED2F0", accent: "#0B4F8A", dark: "#08263F" },
+  { id: "orchid", name: "Orchid", bg: "#F0B7D8", accent: "#6D1B5E", dark: "#2A0F24" },
+  { id: "clay-indigo", name: "Clay & Indigo", bg: "#D6A58A", accent: "#3B2A7A", dark: "#2A1810" },
   // dark backgrounds
   { id: "obsidian-ember", name: "Obsidian Ember", bg: "#121012", accent: "#FF7A45", dark: "#F7EFEA" },
   { id: "deep-ocean", name: "Deep Ocean", bg: "#07182A", accent: "#3FB8FF", dark: "#E6F4FF" },
@@ -65,6 +79,11 @@ const readable = (c: RGB, to: RGB, on: RGB[], min = 4.5): RGB => {
 const v = (c: RGB) => c.join(" ");
 
 export const isDark = (t: Theme) => lum(hex(t.bg)) < 0.2;
+/** which shelf of the picker a scheme sits on */
+export const tone = (t: Theme): "Light" | "Mid-tone" | "Dark" => {
+  const l = lum(hex(t.bg));
+  return l < 0.2 ? "Dark" : l < 0.72 ? "Mid-tone" : "Light";
+};
 
 /** the CSS variables for a theme, as RGB channels; the page's own theme needs none */
 export function themeVars(t: Theme): Record<string, string> {
