@@ -118,7 +118,7 @@ const ServicesPage = () => {
       {/* the one nav: sticky, light and see-through, the same on the hero and below it */}
       <header className={`fixed inset-x-0 top-0 z-30 border-b bg-svc-bg/70 backdrop-blur-md transition-[border-color,background-color] duration-300 ${scrolled ? "border-svc-border" : "border-transparent"}`}>
         <div className={`${shell} flex items-center justify-between gap-4 py-3`}>
-          <Link to="/" aria-label="Shajith Sasikumar, back to the 3D room" className={`font-condensed rounded-md text-[28px] font-black uppercase leading-none text-svc-text ${focusRing}`}>
+          <Link to="/" aria-label="Shajith Sasikumar, back to the 3D room" className={`font-unbounded rounded-md text-[22px] font-bold leading-none tracking-[-0.03em] text-svc-text ${focusRing}`}>
             Shajith<span className="text-svc-accent">.</span>
           </Link>
           <nav aria-label="On this page" className="hidden items-center gap-8 text-[15px] font-medium text-svc-secondary md:flex">
@@ -251,9 +251,9 @@ const ServicesPage = () => {
               <Rings />
               <p className={eyebrow}>(06) Contact</p>
               <h2 className={`mt-4 ${h2}`}>
-                Fill in the <span className={accentWord}>blanks.</span>
+                Write me a <span className={accentWord}>note.</span>
               </h2>
-              <p className={`mt-6 max-w-[36ch] ${body}`}>Finish the note and send it. It opens already written in your email, and I reply myself.</p>
+              <p className={`mt-6 max-w-[36ch] ${body}`}>Say it your way. It opens ready to send in your email, and I reply myself.</p>
               <ul className="mt-8 flex gap-6 text-base">
                 {[
                   { href: profile.linkedin, icon: Linkedin, l: "LinkedIn" },
