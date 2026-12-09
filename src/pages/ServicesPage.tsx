@@ -239,7 +239,7 @@ const ServicesPage = () => {
           </div>
         </section>
 
-        <SectionDivider n="05" label="Tutoring" />
+        <SectionDivider n="05" label="Additional" />
         {/* tutoring: a different audience. The pitch on the left, its own site live on the right */}
         <section id="training" className="mx-auto w-full max-w-[1560px] scroll-mt-20 px-5 pb-4 pt-4 sm:px-8 sm:pb-6 sm:pt-6">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(340px,4fr)_minmax(0,9fr)] lg:gap-8">

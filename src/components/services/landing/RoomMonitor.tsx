@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Hand, MousePointerClick } from "lucide-react";
 import type { PlainRoomHandle } from "@/components/room/createPlainRoom";
+import { MonitorBoot } from "./MonitorBoot";
 
 /*
  * A desktop monitor whose screen is the real 3D room, running live. On a computer you drag across
@@ -20,6 +21,8 @@ export const RoomMonitor = () => {
   const entering = useRef(false);
   const navigate = useNavigate();
   const [shown, setShown] = useState(false);
+  // the room couldn't start (no WebGL): the boot screen says so instead of loading forever
+  const [failed, setFailed] = useState(false);
   const [dragged, setDragged] = useState(false);
   const down = useRef<{ x: number; y: number } | null>(null);
   const fine = typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -42,10 +45,11 @@ export const RoomMonitor = () => {
           room = createPlainRoom(container, { preview: true, muted: true, onFirstFrame: () => setShown(true) });
           room.setPaused(!visible);
         } catch {
-          // no WebGL: the stand-in stays, and a click still goes in
+          // no WebGL: the boot screen says so, and a click still goes in
+          setFailed(true);
         }
       })
-      .catch(() => undefined);
+      .catch(() => setFailed(true));
     return () => {
       cancelled = true;
       io.disconnect();
@@ -128,6 +132,10 @@ export const RoomMonitor = () => {
             className={`absolute inset-0 transition-opacity duration-700 ease-out ${fine ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} ${shown ? "opacity-100" : "opacity-0"}`}
             aria-hidden="true"
           />
+          {/* while the room loads, the screen boots up: the room sketches itself, then fades into the real thing */}
+          <div className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ease-out ${shown ? "opacity-0" : "opacity-100"}`}>
+            <MonitorBoot failed={failed} />
+          </div>
           {/* the hint: always on, so nobody misses that the screen is the way in */}
           <div data-svc-fade className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-3 sm:p-5">
             <span className="inline-flex items-center gap-3 whitespace-nowrap rounded-full bg-svc-surface/90 px-4 py-2 text-[12px] font-medium text-svc-text shadow-svc-card backdrop-blur-md sm:text-[14px]">
