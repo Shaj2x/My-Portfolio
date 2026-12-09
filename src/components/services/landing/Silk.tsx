@@ -98,7 +98,8 @@ export const Silk = () => {
       const mixTo = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
       const dark = lum < 0.35;
       const text = read("--svc-text");
-      const lit = dark ? mixTo(bg, text, 0.1) : mixTo(bg, [1, 1, 1], 0.4);
+      const tint = read("--svc-accent-tint");
+      const lit = dark ? mixTo(tint.length === 3 ? tint : bg, text, 0.06) : mixTo(bg, [1, 1, 1], 0.4);
       const shade = dark ? mixTo(bg, [0, 0, 0], 0.4) : mixTo(bg, ink.length === 3 ? ink : [0, 0, 0], 0.13);
       gl.uniform3f(uShadow, shade[0], shade[1], shade[2]);
       gl.uniform3f(uLit, lit[0], lit[1], lit[2]);

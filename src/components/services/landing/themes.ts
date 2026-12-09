@@ -6,7 +6,31 @@
  * reads best on the accent. "Cobalt Ice" is the page's own palette (the values in index.css).
  */
 
-export type Theme = { id: string; name: string; bg: string; accent: string; dark: string };
+export type Theme = {
+  id: string;
+  name: string;
+  bg: string;
+  accent: string;
+  dark: string;
+  /** exact colours for a hand-built scheme, by token name (e.g. surface: "#141027"); they win over the derived ones */
+  set?: Partial<Record<Token, string>>;
+};
+type Token =
+  | "bg"
+  | "surface"
+  | "border"
+  | "text"
+  | "text-secondary"
+  | "text-muted"
+  | "accent"
+  | "accent-hover"
+  | "accent-text"
+  | "on-accent"
+  | "accent-tint"
+  | "ink"
+  | "device"
+  | "navy"
+  | "band-text";
 
 export const THEMES: Theme[] = [
   { id: "cobalt-ice", name: "Cobalt Ice", bg: "#EAEFFF", accent: "#2F4BFF", dark: "#0F185C" },
@@ -37,6 +61,28 @@ export const THEMES: Theme[] = [
   { id: "orchid", name: "Orchid", bg: "#F0B7D8", accent: "#6D1B5E", dark: "#2A0F24" },
   { id: "clay-indigo", name: "Clay & Indigo", bg: "#D6A58A", accent: "#3B2A7A", dark: "#2A1810" },
   // dark backgrounds
+  // a hand-built statement scheme: midnight, electric violet and royal blue
+  {
+    id: "electric-midnight",
+    name: "Electric Midnight",
+    bg: "#0E0B20",
+    accent: "#6252EB",
+    dark: "#F5F3FF",
+    set: {
+      surface: "#141027",
+      border: "#2A2350",
+      "text-secondary": "#CFCAEE",
+      "text-muted": "#A39BD6",
+      "accent-hover": "#2D4BFF",
+      "accent-text": "#8B7DFF",
+      "on-accent": "#FFFFFF",
+      "accent-tint": "#241A5C",
+      ink: "#08061A",
+      device: "#241A5C",
+      navy: "#2D4BFF",
+      "band-text": "#F5F3FF",
+    },
+  },
   { id: "obsidian-ember", name: "Obsidian Ember", bg: "#121012", accent: "#FF7A45", dark: "#F7EFEA" },
   { id: "deep-ocean", name: "Deep Ocean", bg: "#07182A", accent: "#3FB8FF", dark: "#E6F4FF" },
   { id: "forest-night", name: "Forest Night", bg: "#0E1A14", accent: "#7BE495", dark: "#ECF7EF" },
@@ -87,6 +133,11 @@ export const tone = (t: Theme): "Light" | "Mid-tone" | "Dark" => {
 
 /** the CSS variables for a theme, as RGB channels; the page's own theme needs none */
 export function themeVars(t: Theme): Record<string, string> {
+  const own = Object.fromEntries(Object.entries(t.set ?? {}).map(([k, c]) => [`--svc-${k}`, v(hex(c as string))]));
+  return { ...derived(t), ...own };
+}
+
+function derived(t: Theme): Record<string, string> {
   if (t.id === "cobalt-ice") return {};
   const bg = hex(t.bg);
   const accent = hex(t.accent);
@@ -111,6 +162,7 @@ export function themeVars(t: Theme): Record<string, string> {
       "--svc-device": v(mix(bg, text, 0.2)),
       // the band runs in the accent, with the page's dark colour as its text
       "--svc-navy": v(accent),
+      "--svc-band-text": v(bg),
     };
   }
   const text = mix(dark, [0, 0, 0], 0.2);
@@ -130,6 +182,7 @@ export function themeVars(t: Theme): Record<string, string> {
     "--svc-ink": v(mix(dark, [0, 0, 0], 0.45)),
     "--svc-device": v(dark),
     "--svc-navy": v(dark),
+    "--svc-band-text": v(bg),
   };
 }
 

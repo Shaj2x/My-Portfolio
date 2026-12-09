@@ -138,6 +138,8 @@
     --svc-device: 28 33 56;
     /* the services band: a deep blue, with light text */
     --svc-navy: 15 24 92;
+    /* the text on that band */
+    --svc-band-text: 234 239 255;
     --svc-success: 22 163 74;
   }
 

@@ -160,9 +160,9 @@ const ServicesPage = () => {
         <div className="bg-svc-navy py-6 sm:py-8">
           <Marquee>
             {MARQUEE.map((m, i) => (
-              <span key={m} className="flex items-center leading-none text-svc-bg">
+              <span key={m} className="flex items-center leading-none text-svc-band-text">
                 <span className={MARQUEE_TYPE[i]}>{m}</span>
-                <span className="mx-6 text-[1.6rem] text-svc-bg/50 sm:mx-10 sm:text-[2.6rem]" aria-hidden="true">
+                <span className="mx-6 text-[1.6rem] text-svc-band-text/50 sm:mx-10 sm:text-[2.6rem]" aria-hidden="true">
                   ✳
                 </span>
               </span>
