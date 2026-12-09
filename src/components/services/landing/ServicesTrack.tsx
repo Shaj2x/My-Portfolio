@@ -184,7 +184,7 @@ export const ServicesTrack = () => {
 
   if (!pinned) {
     return (
-      <section id="build" className="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
+      <section id="build" className="scroll-mt-20 px-5 pb-20 pt-4 sm:px-8 sm:pb-28 sm:pt-6">
         <div className="mx-auto max-w-[1200px]">
           {heading}
           <div className="mt-12 grid gap-5">

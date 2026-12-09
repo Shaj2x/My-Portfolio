@@ -11,6 +11,7 @@ import { ServicesTrack } from "@/components/services/landing/ServicesTrack";
 import { Process } from "@/components/services/landing/Process";
 import { EASE_OUT, Marquee } from "@/components/services/landing/motion";
 import { Rings } from "@/components/services/landing/Rings";
+import { SectionDivider } from "@/components/services/landing/SectionDivider";
 import { ThemePicker } from "@/components/services/landing/ThemePicker";
 import { THEMES, THEME_CHANGE, loadThemeId, saveThemeId, themeVars } from "@/components/services/landing/themes";
 import { accentWord, body, btnPrimary, btnSecondary, card, eyebrow, focusRing, h2, section, shell } from "@/components/services/landing/ui";
@@ -170,7 +171,7 @@ const ServicesPage = () => {
         </div>
 
         {/* proof first */}
-        <section id="work" className={`${shell} scroll-mt-20 pb-12 pt-20 sm:pb-16 sm:pt-28`}>
+        <section id="work" className={`${shell} scroll-mt-20 pb-4 pt-20 sm:pb-6 sm:pt-28`}>
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6 sm:mb-14">
             <div className="relative isolate">
               <Rings />
@@ -190,9 +191,12 @@ const ServicesPage = () => {
           <WorkList />
         </section>
 
+        <SectionDivider n="02" label="Services" />
         <ServicesTrack />
 
-        <section id="process" className={`${shell} scroll-mt-20 pb-20 pt-14 sm:pb-28 sm:pt-20`}>
+        <SectionDivider n="03" label="Process" />
+
+        <section id="process" className={`${shell} scroll-mt-20 pb-20 pt-4 sm:pb-28 sm:pt-6`}>
           <div className="grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <p className={eyebrow}>(03) Process</p>
@@ -234,7 +238,7 @@ const ServicesPage = () => {
         </section>
 
         {/* tutoring: a different audience. The pitch on the left, its own site live on the right */}
-        <section id="training" className={`mx-auto w-full max-w-[1560px] px-5 sm:px-8 ${section} scroll-mt-20`}>
+        <section id="training" className="mx-auto w-full max-w-[1560px] scroll-mt-20 px-5 pb-4 pt-20 sm:px-8 sm:pb-6 sm:pt-28">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(340px,4fr)_minmax(0,9fr)] lg:gap-8">
             <div className={`${card} p-7 sm:p-10`}>
               <p className={eyebrow}>(05) Also · {training.name}</p>
@@ -257,9 +261,10 @@ const ServicesPage = () => {
           </div>
         </section>
 
+        <SectionDivider n="06" label="Contact" />
         {/* the close: a note to finish and send */}
-        <section id="contact" className="scroll-mt-20 border-t border-svc-border">
-          <div className={`${shell} ${section} grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16`}>
+        <section id="contact" className="scroll-mt-20">
+          <div className={`${shell} grid gap-12 pb-20 pt-4 sm:pb-28 sm:pt-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16`}>
             <div className="relative isolate">
               <Rings />
               <p className={eyebrow}>(06) Contact</p>
