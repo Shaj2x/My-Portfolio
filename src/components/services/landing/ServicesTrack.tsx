@@ -195,7 +195,7 @@ export const ServicesTrack = () => {
   const heading = (
     <div className="flex flex-wrap items-end justify-between gap-6">
       <div>
-        <p className={eyebrow}>(02) Services</p>
+        <p className={eyebrow}>(03) Services</p>
         <h2 className={`mt-4 ${h2}`}>
           Six things I set up <span className={accentWord}>for you</span>
         </h2>
