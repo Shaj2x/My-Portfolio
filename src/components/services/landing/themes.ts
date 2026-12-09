@@ -30,7 +30,8 @@ type Token =
   | "ink"
   | "device"
   | "navy"
-  | "band-text";
+  | "band-text"
+  | "halo";
 
 export const THEMES: Theme[] = [
   { id: "cobalt-ice", name: "Cobalt Ice", bg: "#EAEFFF", accent: "#2F4BFF", dark: "#0F185C" },
@@ -158,7 +159,17 @@ export const tone = (t: Theme): "Light" | "Mid-tone" | "Dark" => {
 /** the CSS variables for a theme, as RGB channels; the page's own theme needs none */
 export function themeVars(t: Theme): Record<string, string> {
   const own = Object.fromEntries(Object.entries(t.set ?? {}).map(([k, c]) => [`--svc-${k}`, v(hex(c as string))]));
-  return { ...derived(t), ...own };
+  const all: Record<string, string> = { ...derived(t), ...own };
+  // the soft patches behind the hero's words, which hide the rings, must match the silk under them.
+  // On light schemes that's the page colour; on dark ones the silk glows in the scheme's tint, so the
+  // patch takes the silk's middle tone (the same mix the silk shader uses for its lit and shaded folds)
+  if (isDark(t) && !own["--svc-halo"]) {
+    const ch = (name: string) => all[name].split(" ").map(Number) as RGB;
+    const lit = mix(ch("--svc-accent-tint"), ch("--svc-text"), 0.06);
+    const shade = mix(ch("--svc-bg"), [0, 0, 0], 0.4);
+    all["--svc-halo"] = v(mix(shade, lit, 0.5));
+  }
+  return all;
 }
 
 function derived(t: Theme): Record<string, string> {
@@ -207,6 +218,7 @@ function derived(t: Theme): Record<string, string> {
     "--svc-device": v(dark),
     "--svc-navy": v(dark),
     "--svc-band-text": v(bg),
+    "--svc-halo": v(bg),
   };
 }
 

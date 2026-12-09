@@ -140,6 +140,8 @@
     --svc-navy: 15 24 92;
     /* the text on that band */
     --svc-band-text: 234 239 255;
+    /* the soft patch behind hero words that hides the rings: the colour of the silk beneath it */
+    --svc-halo: 234 239 255;
     --svc-success: 22 163 74;
   }
 

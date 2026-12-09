@@ -44,6 +44,7 @@ export default {
           device: "rgb(var(--svc-device) / <alpha-value>)",
           navy: "rgb(var(--svc-navy) / <alpha-value>)",
           "band-text": "rgb(var(--svc-band-text) / <alpha-value>)",
+          halo: "rgb(var(--svc-halo) / <alpha-value>)",
           success: "rgb(var(--svc-success) / <alpha-value>)",
         },
         border: "hsl(var(--border))",
