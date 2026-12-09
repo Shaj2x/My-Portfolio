@@ -170,8 +170,9 @@ const ServicesPage = () => {
           </Marquee>
         </div>
 
+        <SectionDivider n="01" label="Selected work" />
         {/* proof first */}
-        <section id="work" className={`${shell} scroll-mt-20 pb-4 pt-20 sm:pb-6 sm:pt-28`}>
+        <section id="work" className={`${shell} scroll-mt-20 pb-4 pt-4 sm:pb-6 sm:pt-6`}>
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6 sm:mb-14">
             <div className="relative isolate">
               <Rings />
@@ -196,7 +197,7 @@ const ServicesPage = () => {
 
         <SectionDivider n="03" label="Process" />
 
-        <section id="process" className={`${shell} scroll-mt-20 pb-20 pt-4 sm:pb-28 sm:pt-6`}>
+        <section id="process" className={`${shell} scroll-mt-20 pb-4 pt-4 sm:pb-6 sm:pt-6`}>
           <div className="grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <p className={eyebrow}>(03) Process</p>
@@ -215,6 +216,7 @@ const ServicesPage = () => {
           </div>
         </section>
 
+        <SectionDivider n="04" label="Who you'd work with" />
         {/* who you'd be working with */}
         <section className="border-y border-svc-border bg-svc-tint/40">
           <div className={`${shell} ${section}`}>
@@ -237,8 +239,9 @@ const ServicesPage = () => {
           </div>
         </section>
 
+        <SectionDivider n="05" label="Tutoring" />
         {/* tutoring: a different audience. The pitch on the left, its own site live on the right */}
-        <section id="training" className="mx-auto w-full max-w-[1560px] scroll-mt-20 px-5 pb-4 pt-20 sm:px-8 sm:pb-6 sm:pt-28">
+        <section id="training" className="mx-auto w-full max-w-[1560px] scroll-mt-20 px-5 pb-4 pt-4 sm:px-8 sm:pb-6 sm:pt-6">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(340px,4fr)_minmax(0,9fr)] lg:gap-8">
             <div className={`${card} p-7 sm:p-10`}>
               <p className={eyebrow}>(05) Also · {training.name}</p>
