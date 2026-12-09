@@ -12,12 +12,12 @@ import { EASE_OUT, useMedia } from "./motion";
 
 export const WORK = [
   {
-    title: "Marq Living",
-    kind: "Web app + building automation",
-    year: "2026",
-    text: "A resident app for The Marq, my building in London, Ontario: a live shuttle map with delay alerts, laundry that shows which machines are free, and room booking that switches the lights and HVAC on for you.",
-    media: "Marq-Living-Platform",
-    href: "/work/marq-living",
+    title: "Digital Dash",
+    kind: "Live product",
+    year: "2025",
+    text: "A study dashboard students style their own way: focus timers, tasks, grades, a calendar and study rooms with friends.",
+    media: "digitaldash",
+    href: "https://www.digitaldashdaily.com",
   },
   {
     title: "DevAssist",
@@ -28,12 +28,12 @@ export const WORK = [
     href: "/work/devassist",
   },
   {
-    title: "Digital Dash",
-    kind: "Live product",
-    year: "2025",
-    text: "A study dashboard students style their own way: focus timers, tasks, grades, a calendar and study rooms with friends.",
-    media: "digitaldash",
-    href: "https://www.digitaldashdaily.com",
+    title: "Marq Living",
+    kind: "Web app + building automation",
+    year: "2026",
+    text: "A resident app for The Marq, my building in London, Ontario: a live shuttle map with delay alerts, laundry that shows which machines are free, and room booking that switches the lights and HVAC on for you.",
+    media: "Marq-Living-Platform",
+    href: "/work/marq-living",
   },
 ] as const;
 
