@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { ChevronsDown } from "lucide-react";
 import { services } from "@/data/portfolio";
 import { AutomationLanes, BrandKit, CustomAI, ReceptionistCall, VoiceAgent, WebsiteBuild } from "@/components/services/ServiceDemos";
@@ -63,14 +63,26 @@ export const ServicesTrack = () => {
   const pinned = wideScreen && !reduce;
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const [distance, setDistance] = useState(0);
+  // the pinned stage is only as tall as what's on it (heading, panels, progress line), held in the
+  // middle of the window below the nav, so no empty band is left above or below it
+  const [stageH, setStageH] = useState(0);
+  const [viewH, setViewH] = useState(() => (typeof window === "undefined" ? 900 : window.innerHeight));
+  const NAV = 80;
+  const top = Math.max(NAV, Math.round((viewH - stageH) / 2));
 
   useLayoutEffect(() => {
     if (!pinned || !track.current) return;
-    const measure = () => setDistance(Math.max(0, (track.current?.scrollWidth ?? 0) - window.innerWidth));
+    const measure = () => {
+      setDistance(Math.max(0, (track.current?.scrollWidth ?? 0) - window.innerWidth));
+      setStageH(stage.current?.offsetHeight ?? 0);
+      setViewH(window.innerHeight);
+    };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(track.current);
+    if (stage.current) ro.observe(stage.current);
     window.addEventListener("resize", measure);
     return () => {
       ro.disconnect();
@@ -78,7 +90,7 @@ export const ServicesTrack = () => {
     };
   }, [pinned]);
 
-  // played: the track has been scrolled past, so it rests on its last panels and is only one screen tall
+  // played: the track has been scrolled past, so it rests on its last panels and the section is only as tall as its stage
   const [played, setPlayed] = useState(false);
   const playedRef = useRef(false);
   /** where the page should sit once the section is shorter, worked out before it shrinks */
@@ -100,7 +112,24 @@ export const ServicesTrack = () => {
     history.replaceState(null, "", "#process");
   };
 
-  const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
+  // how far through the track the page is: 0 when the stage pins, 1 when it lets go
+  const scrollYProgress = useMotionValue(0);
+  useEffect(() => {
+    if (!pinned) return;
+    const update = () => {
+      const el = section.current;
+      if (!el || distance <= 0) return;
+      const start = el.getBoundingClientRect().top + window.scrollY - top;
+      scrollYProgress.set(Math.min(1, Math.max(0, (window.scrollY - start) / distance)));
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [pinned, distance, top, scrollYProgress]);
   const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.3, restDelta: 0.0005 });
   const x = useTransform(smooth, [0, 1], [0, -distance]);
 
@@ -120,7 +149,9 @@ export const ServicesTrack = () => {
       const el = section.current;
       if (!el || distance <= 0) return;
       const r = el.getBoundingClientRect();
-      if (!playedRef.current && r.bottom <= window.innerHeight + 1) {
+      // the stage lets go when the section's bottom reaches the bottom of the pinned stage
+      const end = top + stageH + 1;
+      if (!playedRef.current && r.bottom <= end) {
         const now = performance.now();
         const user = now - lastInput < 600;
         const settled = now - lastScroll > 150;
@@ -142,7 +173,7 @@ export const ServicesTrack = () => {
     const lock = () => {
       const el = section.current;
       if (!el || playedRef.current) return;
-      if (el.getBoundingClientRect().bottom > window.innerHeight + 1) return;
+      if (el.getBoundingClientRect().bottom > top + stageH + 1) return;
       playedRef.current = true;
       collapseTo.current = window.scrollY - distance;
       setPlayed(true);
@@ -158,7 +189,7 @@ export const ServicesTrack = () => {
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(retry);
     };
-  }, [pinned, distance, smooth, scrollYProgress]);
+  }, [pinned, distance, smooth, scrollYProgress, top, stageH]);
 
 
   const heading = (
@@ -198,8 +229,8 @@ export const ServicesTrack = () => {
   }
 
   return (
-    <section id="build" ref={section} className="relative scroll-mt-0" style={{ height: played ? "100vh" : `calc(100vh + ${distance}px)` }}>
-      <div className="sticky top-0 flex h-screen flex-col justify-center gap-8 overflow-hidden pt-16">
+    <section id="build" ref={section} className="relative scroll-mt-20" style={{ height: stageH ? (played ? stageH : stageH + distance) : `calc(100vh + ${distance}px)` }}>
+      <div ref={stage} className="sticky flex flex-col gap-8 overflow-hidden py-4" style={{ top }}>
         <div className="mx-auto w-full max-w-[1200px] px-8">{heading}</div>
         <motion.div ref={track} className="flex w-max gap-6 pl-[max(2rem,calc((100vw-1200px)/2+2rem))] pr-[10vw]" style={{ x: played ? -distance : x }}>
           {services.map((_, i) => (
