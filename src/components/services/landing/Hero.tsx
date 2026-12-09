@@ -27,7 +27,7 @@ const Halo = ({ className = "-inset-x-10 -inset-y-6", blur = "blur-xl" }: { clas
  * never stops. Under reduced motion the rings stand still.
  */
 const RING_COUNT = 6;
-const RING_PERIOD = 18; // seconds for one ring to travel out
+const RING_PERIOD = 34; // seconds for one ring to travel out (a new one starts every ~5.7s)
 const SignalRings = () => {
   const reduce = useReducedMotion();
   return (
