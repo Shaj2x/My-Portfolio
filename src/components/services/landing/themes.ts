@@ -68,12 +68,13 @@ export const THEMES: Theme[] = [
   },
   // a hand-built statement scheme from a five-step red-to-black palette: #7A0404, #600000, #490000,
   // #380000 and black. None of those reads as text on black, so accent words use a brighter red of
-  // the same family (#FF7373), and body text is a warm off-white. Cards sit one step lighter than
+  // the same family (#FF7373), and body text is a warm off-white. The page itself is lifted just off
+  // pure black (#140A0A, a warm near-black); the phone screen keeps true black. Cards sit one step lighter than
   // the palette's #380000 (#4E0B0B) so they stand off the black page, with tags lifted to match.
   {
     id: "crimson-noir",
     name: "Crimson Noir",
-    bg: "#000000",
+    bg: "#140A0A",
     accent: "#7A0404",
     dark: "#F5ECEC",
     set: {
