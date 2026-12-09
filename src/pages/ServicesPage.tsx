@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { Github, Linkedin, Mail, Phone } from "lucide-react";
 import { profile, training } from "@/data/portfolio";
+import { GamePocket } from "@/components/services/landing/GamePocket";
 import { ContactLetter } from "@/components/services/landing/ContactLetter";
 import { LiveSite } from "@/components/services/landing/LiveSite";
 import { Hero } from "@/components/services/landing/Hero";
@@ -192,15 +193,46 @@ const ServicesPage = () => {
           <WorkList />
         </section>
 
-        <SectionDivider n="02" label="Services" />
+        <SectionDivider n="02" label="Game collection" />
+        {/* every game I've built, playable on a pocket handheld */}
+        <section id="games" className={`${shell} scroll-mt-20 pb-4 pt-4 sm:pb-6 sm:pt-6`}>
+          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+            <div className="relative isolate">
+              <Rings />
+              <p className={eyebrow}>(02) Game collection</p>
+              <RevealOnView
+                className={`mt-4 ${h2}`}
+                lines={[
+                  "Games I built,",
+                  <span key="p" className={accentWord}>
+                    play them here.
+                  </span>,
+                ]}
+              />
+              <p className={`mt-6 max-w-[40ch] ${body}`}>
+                Nine games, from a full platformer to NBA trivia, all on one handheld. Pick a cartridge on the bottom screen and press A.
+              </p>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {["Platformer", "Puzzle", "Sports trivia", "Casino", "Strategy", "Arcade"].map((t) => (
+                  <li key={t} className="rounded-full bg-svc-tint px-3 py-1 text-[13px] font-medium text-svc-accent-text">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <GamePocket />
+          </div>
+        </section>
+
+        <SectionDivider n="03" label="Services" />
         <ServicesTrack />
 
-        <SectionDivider n="03" label="Process" />
+        <SectionDivider n="04" label="Process" />
 
         <section id="process" className={`${shell} scroll-mt-20 pb-4 pt-4 sm:pb-6 sm:pt-6`}>
           <div className="grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <p className={eyebrow}>(03) Process</p>
+              <p className={eyebrow}>(04) Process</p>
               <RevealOnView
                 className={`mt-4 ${h2}`}
                 lines={[
@@ -216,11 +248,11 @@ const ServicesPage = () => {
           </div>
         </section>
 
-        <SectionDivider n="04" label="Who you'd work with" />
+        <SectionDivider n="05" label="Who you'd work with" />
         {/* who you'd be working with */}
         <section className="border-y border-svc-border bg-svc-tint/40">
           <div className={`${shell} ${section}`}>
-            <p className={eyebrow}>(04) Who you'd work with</p>
+            <p className={eyebrow}>(05) Who you'd work with</p>
             <p className={`mt-4 max-w-[18ch] ${h2}`}>
               The person you brief is the person who <span className={accentWord}>builds it.</span>
             </p>
@@ -239,12 +271,12 @@ const ServicesPage = () => {
           </div>
         </section>
 
-        <SectionDivider n="05" label="Additional" />
+        <SectionDivider n="06" label="Additional" />
         {/* tutoring: a different audience. The pitch on the left, its own site live on the right */}
         <section id="training" className="mx-auto w-full max-w-[1560px] scroll-mt-20 px-5 pb-4 pt-4 sm:px-8 sm:pb-6 sm:pt-6">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(340px,4fr)_minmax(0,9fr)] lg:gap-8">
             <div className={`${card} p-7 sm:p-10`}>
-              <p className={eyebrow}>(05) Also · {training.name}</p>
+              <p className={eyebrow}>(06) Also · {training.name}</p>
               <h2 className="font-unbounded mt-4 text-[1.9rem] font-bold leading-[1.08] tracking-[-0.03em] text-svc-text sm:text-[2.4rem]">
                 1-on-1 tutoring, <span className={accentWord}>first session free.</span>
               </h2>
@@ -264,13 +296,13 @@ const ServicesPage = () => {
           </div>
         </section>
 
-        <SectionDivider n="06" label="Contact" />
+        <SectionDivider n="07" label="Contact" />
         {/* the close: a note to finish and send */}
         <section id="contact" className="scroll-mt-20">
           <div className={`${shell} grid gap-12 pb-20 pt-4 sm:pb-28 sm:pt-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16`}>
             <div className="relative isolate">
               <Rings />
-              <p className={eyebrow}>(06) Contact</p>
+              <p className={eyebrow}>(07) Contact</p>
               <h2 className={`mt-4 ${h2}`}>
                 Write me a <span className={accentWord}>note.</span>
               </h2>
