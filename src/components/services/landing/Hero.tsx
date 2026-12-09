@@ -32,7 +32,7 @@ const RING_PERIOD = 34; // seconds for one ring to travel out (a new one starts 
 const SignalRings = () => {
   const reduce = useReducedMotion();
   return (
-    <svg data-svc-fade className="pointer-events-none absolute left-1/2 text-svc-accent top-[56%] lg:left-[calc(50%-230px)] h-[3000px] w-[3000px] -translate-x-1/2 -translate-y-1/2" viewBox="0 0 3000 3000" fill="none" aria-hidden="true">
+    <svg data-svc-fade className="pointer-events-none absolute left-1/2 top-1/2 text-svc-accent h-[3000px] w-[3000px] -translate-x-1/2 -translate-y-1/2" viewBox="0 0 3000 3000" fill="none" aria-hidden="true">
       {reduce
         ? [260, 420, 580, 740, 900].map((r, i) => <circle key={r} cx={1500} cy={1500} r={r} stroke="currentColor" strokeOpacity={0.26 - i * 0.04} strokeWidth={1.5} />)
         : Array.from({ length: RING_COUNT }, (_, i) => (
@@ -66,12 +66,12 @@ export const Hero = () => {
     reduce ? {} : { initial: { opacity: 0, transform: "translateY(24px)" }, animate: { opacity: 1, transform: "translateY(0px)" }, transition: { duration: 0.7, ease: EASE_OUT, delay } };
 
   return (
-    <section data-svc-hero className="relative flex min-h-[100svh] flex-col overflow-hidden bg-svc-bg text-svc-text">
+    <section data-svc-hero className="relative flex min-h-[calc(100svh-3rem)] flex-col overflow-hidden bg-svc-bg text-svc-text">
       <Silk />
       <SignalRings />
 
-      {/* the hero fills the window: its content is sized to fit a laptop screen, so the band starts just below the fold */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 2xl:max-w-[1440px] flex-col justify-center px-5 pb-8 pt-28 sm:px-8 sm:pt-32 lg:pb-[3vh] lg:pt-[calc(4.5rem+2vh)]">
+      {/* the hero fills the window less a strip at the bottom, where the band peeks in to say there's more below; its content is sized to fit a laptop screen */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 2xl:max-w-[1440px] flex-col justify-center px-5 pb-8 pt-28 sm:px-8 sm:pt-32 lg:pb-[3vh] lg:pt-[calc(4.5rem+1.5vh)]">
         <div className="text-center">
           <motion.div data-svc-fade className="relative isolate z-10 mx-auto flex w-fit flex-wrap justify-center gap-2" {...rise(0)}>
             <Halo className="-inset-x-8 -inset-y-1" blur="blur-md" />
@@ -98,7 +98,7 @@ export const Hero = () => {
         <div className="mt-10 grid items-center gap-10 sm:mt-12 lg:mt-[4vh] lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-12">
           {/* the room, live on the monitor: drag to look, click to go in. On wide screens its width is
               capped by the window's height, so monitor and stand always fit above the fold */}
-          <motion.div data-svc-zoom-layer className="relative isolate mx-auto w-full max-w-[860px] lg:max-w-[calc(121svh-19.75rem)]" {...rise(0.2)}>
+          <motion.div data-svc-zoom-layer className="relative isolate mx-auto w-full max-w-[860px] lg:max-w-[calc(121svh-22rem)]" {...rise(0.2)}>
             <Halo className="-inset-8" />
             <RoomMonitor />
           </motion.div>
