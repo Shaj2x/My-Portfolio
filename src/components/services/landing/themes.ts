@@ -86,7 +86,8 @@ export const THEMES: Theme[] = [
   },
   // a hand-built statement scheme from a five-step red-to-black palette: #7A0404, #600000, #490000,
   // #380000 and black. None of those reads as text on black, so accent words use a brighter red of
-  // the same family (#FF5C5C), and body text is a warm off-white.
+  // the same family (#FF7373), and body text is a warm off-white. Cards sit one step lighter than
+  // the palette's #380000 (#4E0B0B) so they stand off the black page, with tags lifted to match.
   {
     id: "crimson-noir",
     name: "Crimson Noir",
@@ -94,14 +95,14 @@ export const THEMES: Theme[] = [
     accent: "#7A0404",
     dark: "#F5ECEC",
     set: {
-      surface: "#380000",
-      border: "#600000",
+      surface: "#4E0B0B",
+      border: "#6E1212",
       "text-secondary": "#E2D2D2",
       "text-muted": "#C4A9A9",
       "accent-hover": "#600000",
-      "accent-text": "#FF5C5C",
+      "accent-text": "#FF7373",
       "on-accent": "#FFFFFF",
-      "accent-tint": "#490000",
+      "accent-tint": "#620E0E",
       ink: "#000000",
       device: "#490000",
       navy: "#600000",
