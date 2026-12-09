@@ -21,6 +21,15 @@ export const RoomMonitor = () => {
   const entering = useRef(false);
   const navigate = useNavigate();
   const [shown, setShown] = useState(false);
+  // the boot screen stays up long enough to build the whole room and light the lamp (about 4.6s),
+  // even when the 3D room is ready sooner; the real room fades in once both are done
+  const [booted, setBooted] = useState(false);
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t = window.setTimeout(() => setBooted(true), reduce ? 0 : 4600);
+    return () => window.clearTimeout(t);
+  }, []);
+  const live = shown && booted;
   // the room couldn't start (no WebGL): the boot screen says so instead of loading forever
   const [failed, setFailed] = useState(false);
   const [dragged, setDragged] = useState(false);
@@ -129,11 +138,11 @@ export const RoomMonitor = () => {
             ref={ref}
             onPointerDown={onDown}
             onPointerUp={onUp}
-            className={`absolute inset-0 transition-opacity duration-700 ease-out ${fine ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} ${shown ? "opacity-100" : "opacity-0"}`}
+            className={`absolute inset-0 transition-opacity duration-700 ease-out ${fine ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} ${live ? "opacity-100" : "opacity-0"}`}
             aria-hidden="true"
           />
           {/* while the room loads, the screen boots up: the room sketches itself, then fades into the real thing */}
-          <div className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ease-out ${shown ? "opacity-0" : "opacity-100"}`}>
+          <div className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ease-out ${live ? "opacity-0" : "opacity-100"}`}>
             <MonitorBoot failed={failed} />
           </div>
           {/* the hint: always on, so nobody misses that the screen is the way in */}

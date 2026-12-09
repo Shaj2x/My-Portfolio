@@ -14,26 +14,26 @@ const STEPS = ["Booting up my room", "Hanging the posters", "Making the bed", "S
 /** the sketch, as lines drawn one after another: [path, delay in seconds] */
 const LINES: [string, number][] = [
   // back wall and the room's edges running out toward you
-  ["M100 42 H220 V130 H100 Z", 0],
-  ["M100 42 L34 6", 0.15],
-  ["M220 42 L286 6", 0.15],
-  ["M100 130 L26 194", 0.25],
-  ["M220 130 L294 194", 0.25],
+  ["M100 42 H220 V130 H100 Z", 0.0],
+  ["M100 42 L34 6", 0.21],
+  ["M220 42 L286 6", 0.21],
+  ["M100 130 L26 194", 0.35],
+  ["M220 130 L294 194", 0.35],
   // the window, with its cross
-  ["M142 56 H182 V92 H142 Z M162 56 V92 M142 74 H182", 0.45],
+  ["M142 56 H182 V92 H142 Z M162 56 V92 M142 74 H182", 0.63],
   // posters on the left wall
-  ["M58 58 L84 68 V100 L58 92 Z", 0.6],
-  ["M64 108 L84 114 V134 L64 128 Z", 0.7],
+  ["M58 58 L84 68 V100 L58 92 Z", 0.84],
+  ["M64 108 L84 114 V134 L64 128 Z", 0.98],
   // the bed: headboard, mattress, blanket fold
-  ["M88 132 V118 H132 V132", 0.85],
-  ["M88 132 L62 168 H128 L132 132 Z", 0.95],
-  ["M70 156 H130", 1.05],
+  ["M88 132 V118 H132 V132", 1.19],
+  ["M88 132 L62 168 H128 L132 132 Z", 1.33],
+  ["M70 156 H130", 1.47],
   // the desk, its legs, and the monitor on it
-  ["M190 140 H262 L276 156 H198 Z", 1.15],
-  ["M200 156 V186 M272 156 V186", 1.25],
-  ["M214 116 H246 V136 H214 Z M230 136 V140", 1.35],
+  ["M190 140 H262 L276 156 H198 Z", 1.61],
+  ["M200 156 V186 M272 156 V186", 1.75],
+  ["M214 116 H246 V136 H214 Z M230 136 V140", 1.89],
   // the lamp
-  ["M266 140 V92 M256 92 H276 L270 80 H262 Z", 1.5],
+  ["M266 140 V92 M256 92 H276 L270 80 H262 Z", 2.1],
 ];
 
 export const MonitorBoot = ({ failed = false }: { failed?: boolean }) => {
@@ -42,7 +42,7 @@ export const MonitorBoot = ({ failed = false }: { failed?: boolean }) => {
 
   useEffect(() => {
     if (reduce || failed) return;
-    const t = window.setInterval(() => setStep((s) => (s + 1) % STEPS.length), 1200);
+    const t = window.setInterval(() => setStep((s) => (s + 1) % STEPS.length), 950);
     return () => window.clearInterval(t);
   }, [reduce, failed]);
 
@@ -54,7 +54,7 @@ export const MonitorBoot = ({ failed = false }: { failed?: boolean }) => {
 
       <svg viewBox="0 0 320 200" className="relative w-[58%] max-w-[420px] text-svc-accent-text" fill="none" aria-hidden="true">
         {/* the lamp's light, fading up once it's drawn */}
-        <circle cx="266" cy="96" r="26" fill="currentColor" className={reduce ? "opacity-20" : "opacity-0 motion-safe:animate-[svc-glow_3.6s_ease-out_infinite]"} style={{ filter: "blur(10px)" }} />
+        <circle cx="266" cy="96" r="26" fill="currentColor" className={reduce ? "opacity-20" : "opacity-0 motion-safe:animate-[svc-glow_5.2s_ease-out_infinite]"} style={{ filter: "blur(10px)" }} />
         {LINES.map(([d, delay]) => (
           <path
             key={d}
@@ -64,7 +64,7 @@ export const MonitorBoot = ({ failed = false }: { failed?: boolean }) => {
             strokeWidth={1.6}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className={reduce || failed ? "" : "motion-safe:animate-[svc-draw_3.6s_cubic-bezier(0.65,0,0.35,1)_infinite]"}
+            className={reduce || failed ? "" : "motion-safe:animate-[svc-draw_5.2s_cubic-bezier(0.65,0,0.35,1)_infinite]"}
             style={reduce || failed ? undefined : { strokeDasharray: 1, strokeDashoffset: 1, animationDelay: `${delay}s` }}
           />
         ))}
