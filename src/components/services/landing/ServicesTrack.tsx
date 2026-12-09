@@ -65,7 +65,7 @@ export const ServicesTrack = () => {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [distance, setDistance] = useState(0);
-  // the pinned stage is only as tall as what's on it (heading, panels, progress line), held in the
+  // the pinned stage is only as tall as what's on it (heading and panels), held in the
   // middle of the window below the nav, so no empty band is left above or below it
   const [stageH, setStageH] = useState(0);
   const [viewH, setViewH] = useState(() => (typeof window === "undefined" ? 900 : window.innerHeight));
@@ -237,11 +237,6 @@ export const ServicesTrack = () => {
             <Panel key={i} i={i} wide />
           ))}
         </motion.div>
-        <div className="mx-auto h-px w-full max-w-[1200px] px-8">
-          <div className="h-px w-full bg-svc-border">
-            <motion.div className="h-px w-full origin-left bg-svc-accent" style={{ scaleX: played ? 1 : smooth }} />
-          </div>
-        </div>
       </div>
     </section>
   );
