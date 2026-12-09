@@ -469,13 +469,13 @@ html {
 /* the services monitor's boot animation, while the 3D room loads */
 @keyframes svc-draw {
   0% { stroke-dashoffset: 1; opacity: 1; }
-  45% { stroke-dashoffset: 0; opacity: 1; }
-  85% { stroke-dashoffset: 0; opacity: 1; }
+  38% { stroke-dashoffset: 0; opacity: 1; }
+  92% { stroke-dashoffset: 0; opacity: 1; }
   100% { stroke-dashoffset: 0; opacity: 0; }
 }
 @keyframes svc-glow {
-  0%, 40% { opacity: 0; }
-  55%, 85% { opacity: 0.35; }
+  0%, 78% { opacity: 0; }
+  84%, 94% { opacity: 0.4; }
   100% { opacity: 0; }
 }
 @keyframes svc-scan {
