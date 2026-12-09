@@ -107,7 +107,7 @@ export const ServiceSwitchboard = () => {
       <a
         href="#build"
         onClick={toServices}
-        className={`mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-full px-1 text-[15px] font-semibold text-svc-accent-text underline-offset-4 hover:underline ${focusRing}`}
+        className={`mt-2 inline-flex min-h-[44px] [@media(min-width:1024px)_and_(max-height:820px)]:hidden items-center gap-2 rounded-full px-1 text-[15px] font-semibold text-svc-accent-text underline-offset-4 hover:underline ${focusRing}`}
       >
         See everything I do <ArrowDown className="h-4 w-4" aria-hidden="true" />
       </a>
