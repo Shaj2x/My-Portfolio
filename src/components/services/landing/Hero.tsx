@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { ENTER_ROOM, RoomMonitor } from "./RoomMonitor";
+import { ServiceSwitchboard } from "./ServiceSwitchboard";
 import { Silk } from "./Silk";
 import { EASE_OUT } from "./motion";
 import { btnPrimary, tag } from "./ui";
@@ -31,7 +32,7 @@ const RING_PERIOD = 34; // seconds for one ring to travel out (a new one starts 
 const SignalRings = () => {
   const reduce = useReducedMotion();
   return (
-    <svg data-svc-fade className="pointer-events-none absolute left-1/2 text-svc-accent top-[56%] h-[3000px] w-[3000px] -translate-x-1/2 -translate-y-1/2" viewBox="0 0 3000 3000" fill="none" aria-hidden="true">
+    <svg data-svc-fade className="pointer-events-none absolute left-1/2 text-svc-accent top-[56%] lg:left-[calc(50%-230px)] h-[3000px] w-[3000px] -translate-x-1/2 -translate-y-1/2" viewBox="0 0 3000 3000" fill="none" aria-hidden="true">
       {reduce
         ? [260, 420, 580, 740, 900].map((r, i) => <circle key={r} cx={1500} cy={1500} r={r} stroke="currentColor" strokeOpacity={0.26 - i * 0.04} strokeWidth={1.5} />)
         : Array.from({ length: RING_COUNT }, (_, i) => (
@@ -91,12 +92,15 @@ export const Hero = () => {
           </h1>
         </div>
 
-        {/* the room, live on the monitor: drag to look, click to go in */}
-        <motion.div data-svc-zoom-layer className="relative isolate mx-auto mt-10 max-w-[860px] sm:mt-12" {...rise(0.2)}>
-          <Halo className="-inset-8" />
-          <RoomMonitor />
-        </motion.div>
-        <motion.div data-svc-fade className="relative isolate mx-auto mb-12 mt-6 flex w-fit max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-3" {...rise(0.28)}>
+        {/* the room on the monitor (left), and what I do as a switchboard (right) */}
+        <div className="mb-12 mt-10 grid items-center gap-10 sm:mt-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12">
+          <div>
+            {/* the room, live on the monitor: drag to look, click to go in */}
+            <motion.div data-svc-zoom-layer className="relative isolate mx-auto max-w-[860px] lg:max-w-none" {...rise(0.2)}>
+              <Halo className="-inset-8" />
+              <RoomMonitor />
+            </motion.div>
+            <motion.div data-svc-fade className="relative isolate mx-auto mt-6 flex w-fit max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-3 lg:mx-0 lg:justify-start" {...rise(0.28)}>
           <Halo className="-inset-x-10 -inset-y-5" />
           <Link
             to="/"
@@ -113,8 +117,13 @@ export const Hero = () => {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </span>
           </Link>
-          <span className="text-base text-svc-secondary">A 3D model of my room that you can walk around. Click anything to explore.</span>
-        </motion.div>
+          <span className="text-base text-svc-secondary lg:max-w-[34ch]">A 3D model of my room that you can walk around. Click anything to explore.</span>
+            </motion.div>
+          </div>
+          <motion.div data-svc-fade className="relative isolate" {...rise(0.34)}>
+            <ServiceSwitchboard />
+          </motion.div>
+        </div>
       </div>
 
     </section>
