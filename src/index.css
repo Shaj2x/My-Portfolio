@@ -465,3 +465,28 @@ html {
 }
 
 
+
+/* the services monitor's boot animation, while the 3D room loads */
+@keyframes svc-draw {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  45% { stroke-dashoffset: 0; opacity: 1; }
+  85% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes svc-glow {
+  0%, 40% { opacity: 0; }
+  55%, 85% { opacity: 0.35; }
+  100% { opacity: 0; }
+}
+@keyframes svc-scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(700%); }
+}
+@keyframes svc-load {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+@keyframes svc-dots {
+  from { width: 0; }
+  to { width: 1.2em; }
+}
