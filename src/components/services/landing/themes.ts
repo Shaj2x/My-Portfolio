@@ -35,32 +35,14 @@ type Token =
 
 export const THEMES: Theme[] = [
   { id: "cobalt-ice", name: "Cobalt Ice", bg: "#EAEFFF", accent: "#2F4BFF", dark: "#0F185C" },
-  { id: "electric-peach", name: "Electric Peach", bg: "#FFF1E8", accent: "#E8431F", dark: "#1B1B3A" },
   { id: "matcha-latte", name: "Matcha Latte", bg: "#F1F3E4", accent: "#5E7F22", dark: "#2D2A24" },
   { id: "bubblegum-ink", name: "Bubblegum Ink", bg: "#FFEAF4", accent: "#D1157A", dark: "#1A1033" },
   { id: "arctic-aurora", name: "Arctic Aurora", bg: "#E9FBF6", accent: "#008C78", dark: "#2A1B5C" },
   { id: "butter-cocoa", name: "Butter & Cocoa", bg: "#FFF6D6", accent: "#8B4A2B", dark: "#2B1A12" },
-  { id: "cyber-grape", name: "Cyber Grape", bg: "#160B2E", accent: "#00E5FF", dark: "#F3EEFF" },
-  { id: "tangerine-teal", name: "Tangerine Teal", bg: "#EEF7F6", accent: "#F26B1D", dark: "#083D44" },
-  { id: "desert-rose", name: "Desert Rose", bg: "#F7ECE8", accent: "#B23A48", dark: "#3B2C2A" },
-  { id: "royal-gold", name: "Royal Gold", bg: "#0B1340", accent: "#F5C542", dark: "#F5F0E1" },
-  { id: "pistachio-plum", name: "Pistachio Plum", bg: "#EEF4E6", accent: "#5B2A86", dark: "#1E2A1A" },
-  { id: "oxblood-paper", name: "Oxblood Paper", bg: "#F2EDE4", accent: "#7A1628", dark: "#1C1A17" },
-  { id: "neon-mint", name: "Neon Mint", bg: "#0C0F0E", accent: "#3DFFA2", dark: "#E8FFF4" },
   // mid-tone: deeper, more coloured backgrounds than the near-white ones, still with dark text
-  { id: "periwinkle", name: "Periwinkle", bg: "#C7D0FF", accent: "#2B2FD9", dark: "#11134D" },
   { id: "sage-clay", name: "Sage & Clay", bg: "#C3CCB4", accent: "#8A3B12", dark: "#1F2619" },
-  { id: "dusty-blue", name: "Dusty Blue", bg: "#A9BFD3", accent: "#0B3D91", dark: "#0B1C2E" },
-  { id: "apricot-navy", name: "Apricot & Navy", bg: "#F3C6A0", accent: "#1E3A8A", dark: "#2A160C" },
   { id: "lavender-fog", name: "Lavender Fog", bg: "#C9BFE6", accent: "#5B21B6", dark: "#1E1533" },
-  { id: "seafoam", name: "Seafoam", bg: "#A8DCCB", accent: "#0F5E4C", dark: "#0B2620" },
   { id: "rosewood", name: "Rosewood", bg: "#E8B4B8", accent: "#7F1D3A", dark: "#2B1218" },
-  { id: "mustard-teal", name: "Mustard & Teal", bg: "#E9C46A", accent: "#1F4E5F", dark: "#1D1A0E" },
-  { id: "stone-ember", name: "Stone & Ember", bg: "#CCC7BE", accent: "#B3360F", dark: "#1E1B18" },
-  { id: "matcha", name: "Matcha", bg: "#B9D08C", accent: "#2F4A12", dark: "#18210B" },
-  { id: "sky", name: "Sky", bg: "#9ED2F0", accent: "#0B4F8A", dark: "#08263F" },
-  { id: "orchid", name: "Orchid", bg: "#F0B7D8", accent: "#6D1B5E", dark: "#2A0F24" },
-  { id: "clay-indigo", name: "Clay & Indigo", bg: "#D6A58A", accent: "#3B2A7A", dark: "#2A1810" },
   // dark backgrounds
   // a hand-built statement scheme: midnight, electric violet and royal blue
   {
@@ -109,17 +91,9 @@ export const THEMES: Theme[] = [
       "band-text": "#F5ECEC",
     },
   },
-  { id: "obsidian-ember", name: "Obsidian Ember", bg: "#121012", accent: "#FF7A45", dark: "#F7EFEA" },
   { id: "deep-ocean", name: "Deep Ocean", bg: "#07182A", accent: "#3FB8FF", dark: "#E6F4FF" },
   { id: "forest-night", name: "Forest Night", bg: "#0E1A14", accent: "#7BE495", dark: "#ECF7EF" },
-  { id: "velvet-plum", name: "Velvet Plum", bg: "#1A0F1F", accent: "#E879F9", dark: "#F8EEFB" },
-  { id: "espresso-gold", name: "Espresso Gold", bg: "#17110D", accent: "#E8B44A", dark: "#F6EEE3" },
   { id: "graphite-lime", name: "Graphite Lime", bg: "#141414", accent: "#C6F432", dark: "#F2F2F0" },
-  { id: "midnight-coral", name: "Midnight Coral", bg: "#0E1020", accent: "#FF6B5B", dark: "#F3F1FF" },
-  { id: "crimson-night", name: "Crimson Night", bg: "#160A0D", accent: "#FF4D6D", dark: "#FBEFF1" },
-  { id: "slate-sky", name: "Slate Sky", bg: "#111827", accent: "#60A5FA", dark: "#F1F5F9" },
-  { id: "aubergine-mint", name: "Aubergine Mint", bg: "#1C1029", accent: "#5EEAD4", dark: "#F2EEFA" },
-  { id: "carbon-orange", name: "Carbon Orange", bg: "#0F0F0F", accent: "#FF8A00", dark: "#F5F5F5" },
   { id: "ink-rose", name: "Ink Rose", bg: "#0D1117", accent: "#F9A8D4", dark: "#F0F3F6" },
 ];
 
@@ -224,13 +198,18 @@ function derived(t: Theme): Record<string, string> {
 }
 
 const KEY = "svc-theme";
+/** the scheme a first visit opens on */
+export const DEFAULT_THEME = "crimson-noir";
+/** the visitor's saved scheme, or the default if they haven't picked one (or picked one that's since been retired) */
 export const loadThemeId = () => {
   try {
-    return window.localStorage.getItem(KEY) ?? THEMES[0].id;
+    const saved = window.localStorage.getItem(KEY);
+    return saved && THEMES.some((t) => t.id === saved) ? saved : DEFAULT_THEME;
   } catch {
-    return THEMES[0].id;
+    return DEFAULT_THEME;
   }
 };
+export const themeById = (id: string) => THEMES.find((t) => t.id === id) ?? THEMES.find((t) => t.id === DEFAULT_THEME)!;
 export const saveThemeId = (id: string) => {
   try {
     window.localStorage.setItem(KEY, id);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Palette, X } from "lucide-react";
-import { THEMES, tone, type Theme } from "./themes";
+import { THEMES, themeById, tone, type Theme } from "./themes";
 import { focusRing } from "./ui";
 
 /*
@@ -32,7 +32,7 @@ export const ThemePicker = ({ value, onChange }: { value: string; onChange: (id:
     };
   }, [open]);
 
-  const current = THEMES.find((t) => t.id === value) ?? THEMES[0];
+  const current = themeById(value);
 
   return (
     <div ref={box} data-svc-fade className="fixed bottom-4 left-4 z-40 sm:bottom-6 sm:left-6">

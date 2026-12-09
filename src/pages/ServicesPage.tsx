@@ -13,7 +13,7 @@ import { EASE_OUT, Marquee } from "@/components/services/landing/motion";
 import { Rings } from "@/components/services/landing/Rings";
 import { SectionDivider } from "@/components/services/landing/SectionDivider";
 import { ThemePicker } from "@/components/services/landing/ThemePicker";
-import { THEMES, THEME_CHANGE, loadThemeId, saveThemeId, themeVars } from "@/components/services/landing/themes";
+import { THEME_CHANGE, loadThemeId, saveThemeId, themeById, themeVars } from "@/components/services/landing/themes";
 import { accentWord, body, btnPrimary, btnSecondary, card, eyebrow, focusRing, h2, section, shell } from "@/components/services/landing/ui";
 
 /*
@@ -79,7 +79,7 @@ const ServicesPage = () => {
   const [scrolled, setScrolled] = useState(false);
   // the colour scheme: remembered per browser, applied as CSS variables on the page
   const [themeId, setThemeId] = useState(loadThemeId);
-  const theme = THEMES.find((t) => t.id === themeId) ?? THEMES[0];
+  const theme = themeById(themeId);
   const pickTheme = (id: string) => {
     setThemeId(id);
     saveThemeId(id);
