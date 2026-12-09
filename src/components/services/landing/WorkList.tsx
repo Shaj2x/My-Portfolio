@@ -92,9 +92,9 @@ export const WorkList = () => {
             </>
           );
           const cls =
-            "group block border-b border-svc-border py-8 transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-svc-accent sm:py-10";
+            "group block border-b border-svc-border group-last/row:border-b-0 py-8 transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-svc-accent sm:py-10";
           return (
-            <li key={w.title} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)}>
+            <li key={w.title} className="group/row" onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)}>
               {external ? (
                 <a href={w.href} target="_blank" rel="noopener noreferrer" className={cls}>
                   {body}
