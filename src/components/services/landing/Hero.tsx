@@ -66,11 +66,12 @@ export const Hero = () => {
     reduce ? {} : { initial: { opacity: 0, transform: "translateY(24px)" }, animate: { opacity: 1, transform: "translateY(0px)" }, transition: { duration: 0.7, ease: EASE_OUT, delay } };
 
   return (
-    <section data-svc-hero className="relative overflow-hidden bg-svc-bg text-svc-text">
+    <section data-svc-hero className="relative flex min-h-[100svh] flex-col overflow-hidden bg-svc-bg text-svc-text">
       <Silk />
       <SignalRings />
 
-      <div className="relative z-10 mx-auto max-w-[1200px] px-5 pt-28 sm:px-8 sm:pt-32">
+      {/* the hero fills the window: its content is sized to fit a laptop screen, so the band starts just below the fold */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 2xl:max-w-[1440px] flex-col justify-center px-5 pb-8 pt-28 sm:px-8 sm:pt-32 lg:pb-[3vh] lg:pt-[calc(4.5rem+2vh)]">
         <div className="text-center">
           <motion.div data-svc-fade className="relative isolate z-10 mx-auto flex w-fit flex-wrap justify-center gap-2" {...rise(0)}>
             <Halo className="-inset-x-8 -inset-y-1" blur="blur-md" />
@@ -80,28 +81,33 @@ export const Hero = () => {
               </span>
             ))}
           </motion.div>
-          <h1 data-svc-fade className="font-unbounded relative isolate mx-auto mt-6 w-fit text-[13vw] font-bold leading-[0.98] tracking-[-0.04em] sm:text-[6.5rem] lg:text-[8rem]">
+          {/* two lines on phones; one line on wide screens, sized by the window's height so it always fits */}
+          <h1 data-svc-fade className="font-unbounded relative isolate mx-auto mt-6 w-fit text-[13vw] font-bold leading-[0.98] tracking-[-0.04em] sm:text-[6.5rem] lg:mt-[2.2vh] lg:whitespace-nowrap lg:text-[clamp(4rem,10.5vh,7.25rem)]">
             <Halo className="-inset-x-12 -inset-y-6" />
-            <motion.span className="block" {...rise(0.06)}>
+            <motion.span className="block lg:inline-block" {...rise(0.06)}>
               Shajith&rsquo;s
-            </motion.span>
-            <motion.span className="block text-svc-accent-text" {...rise(0.12)}>
+            </motion.span>{" "}
+            <motion.span className="block text-svc-accent-text lg:inline-block" {...rise(0.12)}>
               Studio
             </motion.span>
             <span className="sr-only">: AI receptionists and websites for small businesses, by Shajith Sasikumar in Toronto, Ontario.</span>
           </h1>
         </div>
 
-        {/* the room on the monitor (left), and what I do as a switchboard (right) */}
-        <div className="mb-12 mt-10 grid items-center gap-10 sm:mt-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12">
-          <div>
-            {/* the room, live on the monitor: drag to look, click to go in */}
-            <motion.div data-svc-zoom-layer className="relative isolate mx-auto max-w-[860px] lg:max-w-none" {...rise(0.2)}>
-              <Halo className="-inset-8" />
-              <RoomMonitor />
+        {/* the room on the monitor (left), and what I do with the way in (right) */}
+        <div className="mt-10 grid items-center gap-10 sm:mt-12 lg:mt-[4vh] lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-12">
+          {/* the room, live on the monitor: drag to look, click to go in. On wide screens its width is
+              capped by the window's height, so monitor and stand always fit above the fold */}
+          <motion.div data-svc-zoom-layer className="relative isolate mx-auto w-full max-w-[860px] lg:max-w-[calc(121svh-19.75rem)]" {...rise(0.2)}>
+            <Halo className="-inset-8" />
+            <RoomMonitor />
+          </motion.div>
+          <div className="flex flex-col gap-6">
+            <motion.div data-svc-fade className="relative isolate order-2 lg:order-1" {...rise(0.28)}>
+              <ServiceSwitchboard />
             </motion.div>
-            <motion.div data-svc-fade className="relative isolate mx-auto mt-6 flex w-fit max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-3 lg:mx-0 lg:justify-start" {...rise(0.28)}>
-          <Halo className="-inset-x-10 -inset-y-5" />
+            <motion.div data-svc-fade className="relative isolate order-1 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-3 lg:order-2 lg:mx-0 lg:justify-start" {...rise(0.34)}>
+              <Halo className="-inset-x-10 -inset-y-5" />
           <Link
             to="/"
             onClick={(e) => {
@@ -117,15 +123,12 @@ export const Hero = () => {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </span>
           </Link>
-          <span className="text-base text-svc-secondary lg:max-w-[34ch]">A 3D model of my room that you can walk around. Click anything to explore.</span>
+              <span className="text-base text-svc-secondary lg:hidden">A 3D model of my room that you can walk around. Click anything to explore.</span>
+              <span className="hidden text-[15px] leading-snug text-svc-secondary lg:block lg:max-w-[22ch]">A 3D model of my room. Click anything to explore.</span>
             </motion.div>
           </div>
-          <motion.div data-svc-fade className="relative isolate" {...rise(0.34)}>
-            <ServiceSwitchboard />
-          </motion.div>
         </div>
       </div>
-
     </section>
   );
 };

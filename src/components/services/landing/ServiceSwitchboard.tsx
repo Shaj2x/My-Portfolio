@@ -11,10 +11,10 @@ import { focusRing } from "./ui";
  */
 
 const LINES = [
-  { icon: Bot, name: "AI Systems", text: "Receptionists, voice agents and automations that run your front desk." },
-  { icon: Globe, name: "Web Design", text: "Fast, clean sites that turn visitors into bookings." },
-  { icon: Megaphone, name: "SMMA", text: "Social media marketing that brings customers through the door." },
-  { icon: Sparkles, name: "Brand & Custom", text: "Logos, identities and AI tools built around your business." },
+  { icon: Bot, name: "AI Systems", text: "Receptionists, voice agents and automations" },
+  { icon: Globe, name: "Web Design", text: "Fast sites that turn visitors into bookings" },
+  { icon: Megaphone, name: "SMMA", text: "Social media that brings customers in" },
+  { icon: Sparkles, name: "Brand & Custom", text: "Logos, identities and custom AI tools" },
 ];
 
 export const ServiceSwitchboard = () => {
@@ -49,7 +49,7 @@ export const ServiceSwitchboard = () => {
         </p>
       </div>
 
-      <ol className="relative mt-5" onMouseLeave={() => setHeld(false)}>
+      <ol className="relative mt-4" onMouseLeave={() => setHeld(false)}>
         {/* the rail the signal runs down */}
         <span className="absolute bottom-5 left-[19px] top-5 w-px bg-svc-border" aria-hidden="true" />
         <span
@@ -72,7 +72,7 @@ export const ServiceSwitchboard = () => {
                 setLive(i);
               }}
               onBlur={() => setHeld(false)}
-              className={`relative flex gap-4 rounded-2xl py-3 pl-0 pr-3 outline-none transition-colors duration-300 ${focusRing} ${on ? "bg-svc-tint/70" : ""}`}
+              className={`relative flex items-center gap-4 rounded-2xl py-2.5 pl-0 pr-3 outline-none transition-colors duration-300 ${focusRing} ${on ? "bg-svc-tint/70" : ""}`}
             >
               {/* the line's light on the rail */}
               <span className="relative z-10 grid h-10 w-10 shrink-0 place-items-center" aria-hidden="true">
@@ -97,7 +97,7 @@ export const ServiceSwitchboard = () => {
                     Live
                   </span>
                 </div>
-                <p className="mt-1 text-[15px] leading-[1.5] text-svc-secondary">{l.text}</p>
+                <p className="mt-0.5 text-[15px] leading-[1.45] text-svc-secondary">{l.text}</p>
               </div>
             </li>
           );
@@ -107,7 +107,7 @@ export const ServiceSwitchboard = () => {
       <a
         href="#build"
         onClick={toServices}
-        className={`mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full px-1 text-[15px] font-semibold text-svc-accent-text underline-offset-4 hover:underline ${focusRing}`}
+        className={`mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-full px-1 text-[15px] font-semibold text-svc-accent-text underline-offset-4 hover:underline ${focusRing}`}
       >
         See everything I do <ArrowDown className="h-4 w-4" aria-hidden="true" />
       </a>
