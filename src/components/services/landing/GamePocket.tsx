@@ -36,22 +36,24 @@ interface Game {
   art: [string, string];
   /** a game on its own site, played in a frame */
   site?: string;
-  /** a screenshot for the cover */
-  cover?: string;
+  /** a real screenshot, for its cartridge and the top screen's banner */
+  cover: string;
+  /** the kind of game, shown on its cartridge and banner */
+  genre: string;
   /** how to play, shown on the bottom screen while it runs */
   how: string;
 }
 
 const GAMES: Game[] = [
-  { id: "super", title: "Super S", blurb: "A platformer through the grind and the hustle: nine worlds, coins, power-ups, ground pounds.", icon: Crown, art: ["#e8a33a", "#2a1306"], how: "D-pad move · A jump · B run and shoot" },
-  { id: "statstack", title: "StatStack", blurb: "NBA Higher or Lower on a six-second shot clock, card packs and leaderboards.", icon: BarChart3, art: ["#2f6fd6", "#06122b"], site: demoLinks["StatStack"], cover: projectPreviews["StatStack"], how: "Tap and click on the screen" },
-  { id: "garden", title: "Ma's Garden", blurb: "A fruit-matching game made for Ma: swap fruit, clear weeds and vines, endless gardens.", icon: Cherry, art: ["#ff7aa8", "#3d7a2e"], site: "/ma", how: "Swipe or drag a fruit to swap it" },
-  { id: "slots", title: "Raptors Slots", blurb: "A Toronto Raptors slot machine with paylines, bets and a running balance.", icon: Trophy, art: ["#ce1141", "#1a0207"], site: demoLinks["Raptors-Slot-Machine"], cover: projectPreviews["Raptors-Slot-Machine"], how: "Tap and click on the screen" },
-  { id: "blackjack", title: "Raptors BlackJack", blurb: "Blackjack at a Raptors table, dealt by Scottie Barnes, with chips and a record.", icon: Trophy, art: ["#a1a1a4", "#1c0b0d"], site: demoLinks["Raptors-BlackJack"], cover: projectPreviews["Raptors-BlackJack"], how: "Tap and click on the screen" },
-  { id: "mercatus", title: "Mercatus", blurb: "A strategy game about stocks, crypto and timing the market.", icon: Sparkles, art: ["#e2a33a", "#1d1204"], site: demoLinks["Mercatus"], cover: projectPreviews["Mercatus"], how: "Tap and click on the screen" },
-  { id: "timer", title: "Stop the Clock", blurb: "Stop a hidden timer as close to the target as you can. One to six players.", icon: Timer, art: ["#1fb6c9", "#04232a"], how: "A to start and stop" },
-  { id: "pong", title: "Pong", blurb: "First to 5 against the CPU.", icon: Gamepad2, art: ["#d4202c", "#2a0507"], how: "D-pad up and down" },
-  { id: "snake", title: "Snake", blurb: "Eat the SS logo to grow. Don't bite your tail.", icon: Gamepad2, art: ["#1f9d55", "#03200f"], how: "D-pad to steer" },
+  { id: "super", title: "Super S", blurb: "A platformer through the grind and the hustle: nine worlds, coins, power-ups, ground pounds.", icon: Crown, art: ["#e8a33a", "#2a1306"], cover: "/projects/games/super.jpg", genre: "Platformer", how: "D-pad move · A jump · B run and shoot" },
+  { id: "statstack", title: "StatStack", blurb: "NBA Higher or Lower on a six-second shot clock, card packs and leaderboards.", icon: BarChart3, art: ["#2f6fd6", "#06122b"], site: demoLinks["StatStack"], cover: projectPreviews["StatStack"], genre: "Sports trivia", how: "Tap and click on the screen" },
+  { id: "garden", title: "Ma's Garden", blurb: "A fruit-matching game made for Ma: swap fruit, clear weeds and vines, endless gardens.", icon: Cherry, art: ["#ff7aa8", "#3d7a2e"], site: "/ma", cover: "/projects/games/garden.jpg", genre: "Puzzle", how: "Swipe or drag a fruit to swap it" },
+  { id: "slots", title: "Raptors Slots", blurb: "A Toronto Raptors slot machine with paylines, bets and a running balance.", icon: Trophy, art: ["#ce1141", "#1a0207"], site: demoLinks["Raptors-Slot-Machine"], cover: projectPreviews["Raptors-Slot-Machine"], genre: "Casino", how: "Tap and click on the screen" },
+  { id: "blackjack", title: "Raptors BlackJack", blurb: "Blackjack at a Raptors table, dealt by Scottie Barnes, with chips and a record.", icon: Trophy, art: ["#a1a1a4", "#1c0b0d"], site: demoLinks["Raptors-BlackJack"], cover: projectPreviews["Raptors-BlackJack"], genre: "Casino", how: "Tap and click on the screen" },
+  { id: "mercatus", title: "Mercatus", blurb: "A strategy game about stocks, crypto and timing the market.", icon: Sparkles, art: ["#e2a33a", "#1d1204"], site: demoLinks["Mercatus"], cover: projectPreviews["Mercatus"], genre: "Strategy", how: "Tap and click on the screen" },
+  { id: "timer", title: "Stop the Clock", blurb: "Stop a hidden timer as close to the target as you can. One to six players.", icon: Timer, art: ["#1fb6c9", "#04232a"], cover: "/projects/games/timer.jpg", genre: "Party", how: "A to start and stop" },
+  { id: "pong", title: "Pong", blurb: "First to 5 against the CPU.", icon: Gamepad2, art: ["#d4202c", "#2a0507"], cover: "/projects/games/pong.jpg", genre: "Arcade", how: "D-pad up and down" },
+  { id: "snake", title: "Snake", blurb: "Eat the SS logo to grow. Don't bite your tail.", icon: Gamepad2, art: ["#1f9d55", "#03200f"], cover: "/projects/games/snake.jpg", genre: "Arcade", how: "D-pad to steer" },
 ];
 
 const COLS = 3;
@@ -298,21 +300,25 @@ export const GamePocket = () => {
               )}
             </Suspense>
           ) : (
-            // the chosen game's cover
-            <div className="absolute inset-0 flex flex-col justify-end p-4 text-white" style={{ background: `radial-gradient(120% 90% at 80% 10%, ${game.art[0]}55, transparent 60%), linear-gradient(160deg, ${game.art[1]}, #000)` }}>
-              {game.cover ? (
-                <img src={game.cover} alt="" className="absolute inset-0 h-full w-full object-cover object-top opacity-45" />
-              ) : (
-                <game.icon className="absolute right-4 top-4 h-16 w-16 opacity-30" style={{ color: game.art[0] }} aria-hidden="true" />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" aria-hidden="true" />
-              <div className="relative">
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/60">
+            // the chosen game's banner: its real screen, full bleed, with its name over it
+            <div className="absolute inset-0 text-white">
+              <img key={game.id} src={game.cover} alt="" className="absolute inset-0 h-full w-full object-cover object-top motion-safe:animate-[block-in_400ms_cubic-bezier(0.23,1,0.32,1)]" />
+              <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.92)_0%,rgba(0,0,0,0.55)_38%,transparent_70%)]" aria-hidden="true" />
+              <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3">
+                <span className="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow" style={{ background: game.art[0] }}>
+                  {game.genre}
+                </span>
+                <span className="rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-white/85 backdrop-blur-sm">
                   {String(sel + 1).padStart(2, "0")} / {String(GAMES.length).padStart(2, "0")}
+                </span>
+              </div>
+              <div className="absolute inset-x-0 bottom-0 p-4">
+                <p className="font-unbounded text-[1.4rem] font-bold leading-tight tracking-[-0.02em] drop-shadow sm:text-[1.65rem]">{game.title}</p>
+                <p className="mt-1 max-w-[38ch] text-[13px] leading-snug text-white/85">{game.blurb}</p>
+                <p className="mt-2.5 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-black">
+                  <span className="grid h-4 w-4 place-items-center rounded-full bg-svc-accent text-[9px] text-svc-on-accent">A</span>
+                  Press to play
                 </p>
-                <p className="font-unbounded mt-1 text-[1.35rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.6rem]">{game.title}</p>
-                <p className="mt-1 max-w-[34ch] text-[13px] leading-snug text-white/80">{game.blurb}</p>
-                <p className="mt-2.5 inline-flex items-center gap-2 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white motion-safe:animate-pulse">Press A to play</p>
               </div>
             </div>
           )}
@@ -375,7 +381,7 @@ export const GamePocket = () => {
                 </div>
               </div>
             ) : (
-              <ul className="grid h-full grid-cols-3 grid-rows-3 gap-1.5 p-2" aria-label="Games">
+              <ul className="grid h-full grid-cols-3 grid-rows-3 gap-[5px] p-[7px]" aria-label="Games">
                 {GAMES.map((g, i) => {
                   const on = i === sel;
                   return (
@@ -386,11 +392,17 @@ export const GamePocket = () => {
                         aria-pressed={on}
                         aria-label={`${g.title}${on ? ", selected. Press again to play" : ""}`}
                         onClick={() => (on ? start(g) : setSel(i))}
-                        className={`relative flex h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[5px] px-1 text-center text-white transition-[transform,box-shadow] duration-150 ${focusRing} ${on ? "scale-[1.04] shadow-[0_0_0_2px_white]" : "opacity-80 hover:opacity-100"}`}
-                        style={{ background: `linear-gradient(150deg, ${g.art[0]}, ${g.art[1]})` }}
+                        className={`group/cart relative block h-full w-full overflow-hidden rounded-[6px] text-left text-white transition-[transform,box-shadow,filter] duration-200 ease-out ${focusRing} ${
+                          on ? "z-10 scale-[1.06] shadow-[0_0_0_2px_white,0_6px_16px_rgba(0,0,0,0.6)]" : "brightness-[0.72] saturate-[0.85] hover:brightness-100 hover:saturate-100"
+                        }`}
+                        style={{ background: g.art[1] }}
                       >
-                        <g.icon className="h-4 w-4 shrink-0 drop-shadow sm:h-5 sm:w-5" aria-hidden="true" />
-                        <span className="line-clamp-2 text-[9px] font-bold leading-tight drop-shadow sm:text-[10px]">{g.title}</span>
+                        <img src={g.cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-300 group-hover/cart:scale-105" />
+                        {/* the cartridge's label: a colour band and the name */}
+                        <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: g.art[0] }} aria-hidden="true" />
+                        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-1.5 pb-1 pt-4">
+                          <span className="line-clamp-2 text-[9px] font-bold leading-[1.15] sm:text-[10px]">{g.title}</span>
+                        </span>
                       </button>
                     </li>
                   );
