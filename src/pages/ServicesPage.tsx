@@ -11,7 +11,6 @@ import { WorkList } from "@/components/services/landing/WorkList";
 import { ServicesTrack } from "@/components/services/landing/ServicesTrack";
 import { Process } from "@/components/services/landing/Process";
 import { EASE_OUT, Marquee } from "@/components/services/landing/motion";
-import { Rings } from "@/components/services/landing/Rings";
 import { SectionDivider } from "@/components/services/landing/SectionDivider";
 import { ThemePicker } from "@/components/services/landing/ThemePicker";
 import { THEME_CHANGE, loadThemeId, saveThemeId, themeById, themeVars } from "@/components/services/landing/themes";
@@ -176,7 +175,6 @@ const ServicesPage = () => {
         <section id="work" className={`${shell} scroll-mt-20 pb-4 pt-4 sm:pb-6 sm:pt-6`}>
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6 sm:mb-14">
             <div className="relative isolate">
-              <Rings />
               <p className={eyebrow}>(01) Selected work</p>
               <RevealOnView
                 className={`mt-4 ${h2}`}
@@ -198,7 +196,6 @@ const ServicesPage = () => {
         <section id="games" className={`${shell} scroll-mt-20 pb-4 pt-4 sm:pb-6 sm:pt-6`}>
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
             <div className="relative isolate">
-              <Rings />
               <p className={eyebrow}>(02) Game collection</p>
               <RevealOnView
                 className={`mt-4 ${h2}`}
@@ -301,7 +298,6 @@ const ServicesPage = () => {
         <section id="contact" className="scroll-mt-20">
           <div className={`${shell} grid gap-12 pb-20 pt-4 sm:pb-28 sm:pt-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16`}>
             <div className="relative isolate">
-              <Rings />
               <p className={eyebrow}>(07) Contact</p>
               <h2 className={`mt-4 ${h2}`}>
                 Write me a <span className={accentWord}>note.</span>
