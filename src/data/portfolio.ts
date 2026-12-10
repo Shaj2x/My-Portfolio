@@ -346,6 +346,11 @@ export const profile = {
    * It's public by design. Leave it empty and the card opens the email in Gmail instead.
    */
   formspreeId: "",
+  /**
+   * A photo of me for the services page (put the file in public/, e.g. "/me.jpg"). Square works best.
+   * Left empty, the profile card shows an "SS" monogram instead.
+   */
+  photo: "",
 };
 
 /** the whiteboard in the room: what I'm building right now. Keep it to three or four short lines. */

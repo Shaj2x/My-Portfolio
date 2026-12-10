@@ -33,9 +33,13 @@ export const WhoYoudWork = () => {
       {/* the profile card */}
       <div className="flex flex-col rounded-[24px] border border-svc-border bg-svc-surface p-6 shadow-svc-card sm:p-8">
         <div className="flex items-center gap-4">
-          <span className="font-unbounded grid h-16 w-16 shrink-0 place-items-center rounded-[18px] bg-svc-accent text-xl font-bold tracking-[-0.04em] text-svc-on-accent shadow-svc-lift" aria-hidden="true">
-            SS
-          </span>
+          {profile.photo ? (
+            <img src={profile.photo} alt={profile.name} width={80} height={80} className="h-20 w-20 shrink-0 rounded-[20px] object-cover shadow-svc-lift ring-1 ring-svc-border" />
+          ) : (
+            <span className="font-unbounded grid h-16 w-16 shrink-0 place-items-center rounded-[18px] bg-svc-accent text-xl font-bold tracking-[-0.04em] text-svc-on-accent shadow-svc-lift" aria-hidden="true">
+              SS
+            </span>
+          )}
           <div className="min-w-0">
             <p className="font-unbounded text-[1.35rem] font-bold leading-tight tracking-[-0.03em] text-svc-text sm:text-[1.55rem]">{profile.name}</p>
             <p className="mt-1 text-[14px] font-medium text-svc-muted">Engineer and builder</p>
@@ -69,7 +73,7 @@ export const WhoYoudWork = () => {
       </div>
 
       {/* the claim, drawn: six hand-offs at an agency, none here */}
-      <motion.div {...parent} className="rounded-[24px] border border-svc-border bg-svc-surface p-6 shadow-svc-card sm:p-8">
+      <motion.div {...parent} className="flex flex-col rounded-[24px] border border-svc-border bg-svc-surface p-6 shadow-svc-card sm:p-8">
         <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-svc-muted">Who touches your project</p>
 
         <p className="mt-6 text-[14px] font-semibold text-svc-secondary">At a typical agency</p>
@@ -99,6 +103,22 @@ export const WhoYoudWork = () => {
             <span className="font-semibold">One person to call.</span> <span className="text-svc-secondary">After launch, the person who answers is the one who built it.</span>
           </li>
         </ul>
+
+        {/* a short about me */}
+        <div className="mt-auto pt-8">
+          <div className="rounded-[18px] border border-svc-border bg-svc-bg/60 p-5 sm:p-6">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-svc-muted">About me</p>
+            <p className="mt-3 text-[15px] leading-[1.6] text-svc-secondary">
+              I'm studying <span className="font-semibold text-svc-text">Electrical Engineering</span> at Western alongside an{" "}
+              <span className="font-semibold text-svc-text">Ivey HBA</span>, because I never wanted to choose between building things and understanding the business behind
+              them. At 15 I co-founded a streetwear brand that grew to <span className="font-semibold text-svc-text">10K+ followers</span>, which taught me marketing faster
+              than any class.
+            </p>
+            <p className="mt-3 text-[15px] leading-[1.6] text-svc-secondary">
+              Now I build AI tools and websites for businesses. The goal is simple: make the tech feel easy, so owners can get back to the work they actually love.
+            </p>
+          </div>
+        </div>
       </motion.div>
     </div>
   );
