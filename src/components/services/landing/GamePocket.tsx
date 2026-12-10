@@ -315,22 +315,17 @@ export const GamePocket = () => {
     const main = root.current?.closest("main");
     if (main) main.style.zIndex = on ? "130" : "";
   };
-  const zoomIn = (instant = false) => {
+  const zoomIn = (quick = false) => {
     const r = root.current;
     const sc = top.current;
     if (!r || !sc) return;
-    // measure at rest: drop the zoom for a moment (no paint happens in between)
-    const k0 = zk.get();
-    const x0 = zx.get();
-    const y0 = zy.get();
-    zk.set(1);
-    zx.set(0);
-    zy.set(0);
+    // measure at rest: take the zoom off the element itself for the measurement and put it straight
+    // back (motion values only reach the DOM on the next frame, so they can't be used for this)
+    const was = r.style.transform;
+    r.style.transform = "none";
     const rr = r.getBoundingClientRect();
     const sr = sc.getBoundingClientRect();
-    zk.set(k0);
-    zx.set(x0);
-    zy.set(y0);
+    r.style.transform = was;
     const ox = sr.left - rr.left + sr.width / 2;
     const oy = sr.top - rr.top + sr.height / 2;
     setOrigin(`${ox}px ${oy}px`);
@@ -343,7 +338,7 @@ export const GamePocket = () => {
     const k = Math.min((vw - 32) / sr.width, (vh - above - below) / sr.height);
     const tx = vw / 2 - (sr.left + sr.width / 2);
     const ty = above + (vh - above - below) / 2 - (sr.top + sr.height / 2);
-    const t = { duration: instant || reduce ? 0 : 0.75, ease: zoomEase };
+    const t = { duration: reduce ? 0 : quick ? 0.3 : 0.8, ease: zoomEase };
     void animate(zk, k, t);
     void animate(zx, tx, t);
     void animate(zy, ty, t);
@@ -356,8 +351,21 @@ export const GamePocket = () => {
     } catch {
       // not allowed here: zoom to the window instead
     }
-    // let the page settle at its new size before measuring
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    // going full screen resizes the window, on some systems with its own animation: wait until the
+    // size has held still for a moment (at most a second) before aiming the zoom
+    await new Promise<void>((done) => {
+      let last = `${window.innerWidth}x${window.innerHeight}`;
+      let still = 0;
+      const t0 = performance.now();
+      const step = () => {
+        const now = `${window.innerWidth}x${window.innerHeight}`;
+        still = now === last ? still + 1 : 0;
+        last = now;
+        if (still >= 8 || performance.now() - t0 > 1000) done();
+        else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
     zoomIn();
   };
   const exitFull = useCallback(() => {
@@ -384,7 +392,11 @@ export const GamePocket = () => {
       exitFull();
     };
     // a resized window re-aims the camera
-    const onResize = () => zoomIn(true);
+    let raf = 0;
+    const onResize = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => zoomIn(true));
+    };
     document.addEventListener("fullscreenchange", onChange);
     window.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", onResize);
@@ -394,6 +406,7 @@ export const GamePocket = () => {
       document.removeEventListener("fullscreenchange", onChange);
       window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(raf);
       document.body.style.overflow = overflow;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- zoomIn reads refs and motion values
