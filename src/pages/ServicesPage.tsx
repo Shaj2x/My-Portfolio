@@ -117,7 +117,7 @@ const ServicesPage = () => {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = "AI receptionists and websites · Shajith Sasikumar";
+    document.title = "Shajith's Studio · AI Systems, Web Design & Brand";
     // land on a section when linked to one (e.g. /services#training), otherwise at the top
     const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
     if (target) target.scrollIntoView();
