@@ -15,3 +15,12 @@ describe("world clock zones", () => {
     expect(new Set(ZONES.map((z) => z.label.split(", ").pop())).size).toBeGreaterThanOrEqual(195);
   });
 });
+
+describe("every time zone", () => {
+  it("includes every zone the runtime knows", () => {
+    const canon = (tz: string) => new Intl.DateTimeFormat("en-US", { timeZone: tz }).resolvedOptions().timeZone;
+    const have = new Set(ZONES.map((z) => canon(z.tz)));
+    const missing = (Intl as unknown as { supportedValuesOf: (k: string) => string[] }).supportedValuesOf("timeZone").filter((tz) => !have.has(canon(tz)));
+    expect(missing).toEqual([]);
+  });
+});

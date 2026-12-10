@@ -246,16 +246,58 @@ export interface Zone {
   tz: string;
 }
 
-/** Toronto first, then the rest in alphabetical order by country */
+/** the zone's canonical name, so aliases (Asia/Calcutta, Asia/Kolkata) count as one */
+const canon = (tz: string) => {
+  try {
+    return new Intl.DateTimeFormat("en-US", { timeZone: tz }).resolvedOptions().timeZone;
+  } catch {
+    return tz;
+  }
+};
+
+/** "America/Argentina/Cordoba" → "Cordoba, Argentina"; "Etc/GMT+5" → "GMT−5 (fixed)" */
+const zoneLabel = (tz: string) => {
+  if (tz === "UTC" || tz === "Etc/UTC") return "UTC, Coordinated Universal Time";
+  const parts = tz.split("/");
+  if (parts[0] === "Etc") {
+    // the Etc zones flip the sign: Etc/GMT+5 is five hours behind
+    const m = parts[1].match(/^GMT([+-])(\d+)$/);
+    return m ? `UTC${m[1] === "+" ? "−" : "+"}${m[2]} (fixed offset)` : parts[1];
+  }
+  const city = parts[parts.length - 1].replace(/_/g, " ");
+  const region = (parts.length > 2 ? parts[1] : parts[0]).replace(/_/g, " ");
+  return `${city}, ${region}`;
+};
+
+const COUNTRY_ZONES: Zone[] = RAW.split("\n").map((l) => {
+  const [label, tz] = l.split("|");
+  return { label, tz };
+});
+
+/** every other time zone the browser knows, so no place is missing */
+const otherZones = (): Zone[] => {
+  const list = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.("timeZone") ?? [];
+  const have = new Set(COUNTRY_ZONES.map((z) => canon(z.tz)));
+  const labels = new Set(COUNTRY_ZONES.map((z) => z.label));
+  const out: Zone[] = [];
+  for (const tz of list) {
+    const c = canon(tz);
+    if (have.has(c)) continue;
+    have.add(c);
+    const label = zoneLabel(tz);
+    if (labels.has(label)) continue;
+    labels.add(label);
+    out.push({ label, tz });
+  }
+  return out.sort((a, b) => a.label.localeCompare(b.label));
+};
+
+/** Toronto first, then every country A to Z, then every remaining time zone A to Z */
 export const ZONES: Zone[] = (() => {
-  const all = RAW.split("\n").map((l) => {
-    const [label, tz] = l.split("|");
-    return { label, tz };
-  });
   const country = (z: Zone) => z.label.split(", ").pop() ?? z.label;
-  const [toronto, ...rest] = all;
+  const [toronto, ...rest] = COUNTRY_ZONES;
   rest.sort((a, b) => country(a).localeCompare(country(b)) || a.label.localeCompare(b.label));
-  return [toronto, ...rest];
+  return [toronto, ...rest, ...otherZones()];
 })();
 
 export const HOME_TZ = "America/Toronto";
