@@ -10,6 +10,7 @@ import { Hero } from "@/components/services/landing/Hero";
 import { WorkList } from "@/components/services/landing/WorkList";
 import { ServicesTrack } from "@/components/services/landing/ServicesTrack";
 import { Process } from "@/components/services/landing/Process";
+import { WhoYoudWork } from "@/components/services/landing/WhoYoudWork";
 import { EASE_OUT, Marquee } from "@/components/services/landing/motion";
 import { SectionDivider } from "@/components/services/landing/SectionDivider";
 import { ThemePicker } from "@/components/services/landing/ThemePicker";
@@ -253,18 +254,7 @@ const ServicesPage = () => {
             <p className={`mt-4 max-w-[18ch] ${h2}`}>
               The person you brief is the person who <span className={accentWord}>builds it.</span>
             </p>
-            <div className="mt-12 grid gap-4 sm:grid-cols-3 sm:gap-5">
-              {[
-                ["Shajith Sasikumar", "Electrical Engineering + Ivey HBA, Western University"],
-                ["Based in", "Toronto, Ontario, working with businesses anywhere"],
-                ["Every project", "Planned, built, tested and supported by me, not handed to a team"],
-              ].map(([k, v]) => (
-                <div key={k} className="rounded-[20px] border border-svc-border bg-svc-surface p-6 shadow-svc-card sm:p-7">
-                  <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-svc-muted">{k}</p>
-                  <p className="mt-3 text-[19px] font-medium leading-[1.45] text-svc-text">{v}</p>
-                </div>
-              ))}
-            </div>
+            <WhoYoudWork />
           </div>
         </section>
 
