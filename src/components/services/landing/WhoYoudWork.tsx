@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, FileText, Github, Linkedin, MapPin } from "lucide-react";
+import { ArrowRight, Github, Linkedin, MapPin } from "lucide-react";
 import { profile } from "@/data/portfolio";
 import { EASE_OUT } from "./motion";
 import { focusRing } from "./ui";
+import { WorldClock } from "./WorldClock";
 
 /*
  * Who you'd work with: a profile card (who, where, links) beside a picture of the claim in the
@@ -12,24 +12,10 @@ import { focusRing } from "./ui";
 
 const AGENCY = ["Account manager", "Project manager", "Designer", "Developer", "QA tester", "Support desk"];
 
-const torontoTime = () =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" }).format(new Date());
-
-/** the time where I am, so a visitor knows when a reply is likely */
-const useTorontoTime = () => {
-  const [t, setT] = useState(torontoTime);
-  useEffect(() => {
-    const id = window.setInterval(() => setT(torontoTime()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return t;
-};
-
 const link = `inline-flex items-center gap-1.5 rounded-full border border-svc-border bg-svc-bg/60 px-3.5 py-2 text-[13px] font-semibold text-svc-text transition-colors duration-150 hover:border-svc-accent hover:text-svc-accent-text ${focusRing}`;
 
 export const WhoYoudWork = () => {
   const reduce = useReducedMotion();
-  const time = useTorontoTime();
   // the card reveals once as a whole; its parts follow in order. Without motion, everything just shows.
   const parent = reduce ? {} : { initial: "hidden", whileInView: "shown", viewport: { once: true, amount: 0.25 } };
   const rise = (i: number) =>
@@ -65,10 +51,12 @@ export const WhoYoudWork = () => {
             <dt className="text-[12px] font-semibold uppercase tracking-[0.1em] text-svc-muted">Based in</dt>
             <dd className="mt-1 flex flex-wrap items-center gap-x-2 font-medium text-svc-text">
               <MapPin className="h-4 w-4 text-svc-accent-text" aria-hidden="true" /> Toronto, Ontario
-              <span className="basis-full text-svc-muted">It's {time} here. I work with businesses anywhere.</span>
+              <span className="basis-full text-svc-muted">I work with businesses anywhere.</span>
             </dd>
           </div>
         </dl>
+
+        <WorldClock />
 
         <div className="mt-auto flex flex-wrap gap-2 pt-7">
           <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className={link}>
@@ -77,11 +65,6 @@ export const WhoYoudWork = () => {
           <a href={profile.github} target="_blank" rel="noopener noreferrer" className={link}>
             <Github className="h-4 w-4" aria-hidden="true" /> GitHub
           </a>
-          {profile.resumePdf && (
-            <a href={profile.resumePdf} target="_blank" rel="noopener noreferrer" className={link}>
-              <FileText className="h-4 w-4" aria-hidden="true" /> Résumé
-            </a>
-          )}
         </div>
       </div>
 
