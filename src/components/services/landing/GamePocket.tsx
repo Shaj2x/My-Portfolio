@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { BarChart3, Cherry, Crown, ExternalLink, Gamepad2, Maximize2, Sparkles, Timer, Trophy, Volume2, VolumeX, type LucideIcon } from "lucide-react";
 import { useGameSound } from "@/components/gameSound";
 import { demoLinks, projectPreviews } from "@/data/portfolio";
@@ -13,6 +14,11 @@ import { focusRing } from "./ui";
  * controller: in the library they move and pick, in a game they press the game's own keys. The
  * arrow keys and Space only drive it while you're using it, so they never hijack the page's scroll.
  * The games load only when one is started.
+ *
+ * It's built in 3D: the lid leans on its hinge over a base that lies back, both halves have real
+ * thickness, and the whole handheld turns toward the cursor when it comes near (springing back when it
+ * leaves), with a soft glare sliding over the screens. While a game is running the tilt settles almost
+ * flat so playing stays precise. Touch screens and reduced motion get it still.
  */
 
 const SuperShajith = lazy(() => import("@/components/room/console/SuperShajith"));
@@ -120,6 +126,15 @@ const HwButton = ({ label, onDown, onUp, className, children }: { label: string;
   </button>
 );
 
+/** the shell's thickness: copies of a half's outline stacked behind it, so its edge shows as it turns */
+const Depth = ({ radius }: { radius: string }) => (
+  <>
+    {[3, 6, 9, 12, 15, 18, 21].map((z) => (
+      <span key={z} className={`pointer-events-none absolute inset-0 ${radius} bg-svc-ink ring-1 ring-black/40`} style={{ transform: `translateZ(-${z}px)` }} aria-hidden="true" />
+    ))}
+  </>
+);
+
 export const GamePocket = () => {
   const [sel, setSel] = useState(0);
   const [playing, setPlaying] = useState<Game | null>(null);
@@ -128,6 +143,53 @@ export const GamePocket = () => {
   const top = useRef<HTMLDivElement>(null);
   const active = useRef(false);
   const game = GAMES[sel];
+
+  // 3D: tilt toward the cursor while it's near, glare follows it
+  const reduce = useReducedMotion();
+  const tiltX = useSpring(0, { stiffness: 120, damping: 18, mass: 0.6 });
+  const tiltY = useSpring(0, { stiffness: 120, damping: 18, mass: 0.6 });
+  const glareX = useMotionValue(30);
+  const glareY = useMotionValue(20);
+  const glare = useMotionTemplate`radial-gradient(60% 55% at ${glareX}% ${glareY}%, rgba(255,255,255,0.16), transparent 70%)`;
+  useEffect(() => {
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!fine || reduce) return;
+    const max = playing ? 2.5 : 13;
+    // at rest it sits at a three-quarter angle, so its depth shows before the cursor arrives
+    const restY = playing ? 0 : -12;
+    const restX = playing ? 0 : 4;
+    const onMove = (e: PointerEvent) => {
+      const el = root.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      // full effect over the handheld, fading out across the space around it
+      const reach = Math.max(Math.abs(dx), Math.abs(dy));
+      const strength = Math.min(1, Math.max(0, 1 - (reach - 1) / 0.9));
+      const cx = Math.max(-1.2, Math.min(1.2, dx));
+      const cy = Math.max(-1.2, Math.min(1.2, dy));
+      tiltY.set(restY * (1 - strength) + cx * max * strength);
+      tiltX.set(restX * (1 - strength) - cy * max * 0.8 * strength);
+      glareX.set(50 + cx * 40);
+      glareY.set(40 + cy * 40);
+    };
+    const reset = () => {
+      tiltX.set(restX);
+      tiltY.set(restY);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerleave", reset);
+    reset();
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerleave", reset);
+    };
+  }, [reduce, playing, tiltX, tiltY, glareX, glareY]);
+  // the pose: the base lies back and the lid leans toward you on its hinge; nearly flat while playing
+  const still = !!reduce;
+  const baseLean = playing || still ? 4 : 16;
+  const lidLean = playing || still ? -4 : -20;
 
   const start = useCallback((g: Game) => setPlaying(g), []);
   const back = useCallback(() => setPlaying(null), []);
@@ -202,9 +264,15 @@ export const GamePocket = () => {
   const screen = "relative overflow-hidden rounded-[6px] bg-black shadow-[inset_0_0_0_2px_rgba(0,0,0,0.6)]";
 
   return (
-    <div ref={root} onKeyDown={onLibraryKey} className="mx-auto w-full max-w-[460px] select-none" role="group" aria-label="SS Pocket, a handheld with all my games">
-      {/* the lid: the top screen */}
-      <div className="relative rounded-t-[30px] rounded-b-[10px] bg-gradient-to-b from-svc-device to-svc-ink p-4 pb-5 shadow-svc-lift ring-1 ring-svc-border sm:p-5">
+    <div ref={root} onKeyDown={onLibraryKey} className="relative mx-auto w-full max-w-[460px] select-none [perspective:1600px]" role="group" aria-label="SS Pocket, a handheld with all my games">
+      {/* its shadow on the "desk" */}
+      <div className="pointer-events-none absolute inset-x-[8%] -bottom-6 h-10 rounded-[50%] bg-black/45 blur-2xl" aria-hidden="true" />
+      <motion.div className="relative [transform-style:preserve-3d]" style={{ rotateX: tiltX, rotateY: tiltY }}>
+      <motion.div className="relative [transform-style:preserve-3d]" animate={{ rotateX: baseLean }} transition={{ type: "spring", stiffness: 90, damping: 16 }} style={{ transformOrigin: "50% 60%" }}>
+      {/* the lid: the top screen, leaning on its hinge */}
+      <motion.div className="relative [transform-style:preserve-3d]" animate={{ rotateX: lidLean }} transition={{ type: "spring", stiffness: 90, damping: 16 }} style={{ transformOrigin: "50% 100%" }}>
+      <Depth radius="rounded-t-[30px] rounded-b-[10px]" />
+      <div className="relative rounded-t-[30px] rounded-b-[10px] bg-gradient-to-b from-svc-device to-svc-ink p-4 pb-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] ring-1 ring-svc-border sm:p-5">
         <div className="mb-2.5 flex items-center justify-between px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
           <span className="flex items-center gap-1.5">
             <span className={`h-1.5 w-1.5 rounded-full ${playing ? "bg-svc-success" : "bg-svc-accent"}`} aria-hidden="true" /> {playing ? "Playing" : "Power"}
@@ -214,6 +282,7 @@ export const GamePocket = () => {
           </span>
         </div>
         <div ref={top} className={`${screen} aspect-[4/3]`}>
+          <motion.div className="pointer-events-none absolute inset-0 z-10" style={{ backgroundImage: glare }} aria-hidden="true" />
           {playing ? (
             <Suspense fallback={<div className="grid h-full place-items-center text-[13px] text-white/60">Loading {playing.title}…</div>}>
               {playing.site ? (
@@ -256,11 +325,15 @@ export const GamePocket = () => {
         </div>
       </div>
 
-      {/* the hinge */}
-      <div className="mx-6 h-3 rounded-sm bg-gradient-to-b from-svc-ink to-svc-device ring-1 ring-svc-border" aria-hidden="true" />
+      </motion.div>
+
+      {/* the hinge: a rounded barrel */}
+      <div className="relative mx-6 h-3.5 rounded-full bg-gradient-to-b from-black/60 via-svc-device to-black/70 ring-1 ring-svc-border" style={{ transform: "translateZ(-4px)" }} aria-hidden="true" />
 
       {/* the base: D-pad, bottom screen, buttons */}
-      <div className="rounded-b-[30px] rounded-t-[10px] bg-gradient-to-b from-svc-device to-svc-ink p-4 pt-5 shadow-svc-lift ring-1 ring-svc-border sm:p-5">
+      <div className="relative [transform-style:preserve-3d]">
+      <Depth radius="rounded-b-[30px] rounded-t-[10px]" />
+      <div className="relative rounded-b-[30px] rounded-t-[10px] bg-gradient-to-b from-svc-device to-svc-ink p-4 pt-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] ring-1 ring-svc-border sm:p-5">
         <div className="grid grid-cols-2 items-center gap-x-3 gap-y-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-4">
           {/* D-pad */}
           <div className="relative grid h-[84px] w-[84px] grid-cols-3 grid-rows-3 justify-self-start" aria-label="D-pad" role="group">
@@ -273,12 +346,13 @@ export const GamePocket = () => {
                 ["ArrowDown", "col-start-2 row-start-3 rounded-b-md", "Down"],
               ] as const
             ).map(([k, pos, name]) => (
-              <HwButton key={k} label={name} onDown={() => dpad(k, true)} onUp={() => dpad(k, false)} className={`${pos} bg-black/70 ring-1 ring-white/15 hover:bg-black/80`} />
+              <HwButton key={k} label={name} onDown={() => dpad(k, true)} onUp={() => dpad(k, false)} className={`${pos} bg-black/75 shadow-[0_3px_0_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.12)] ring-1 ring-white/10 hover:bg-black/85 active:translate-y-[2px] active:shadow-none`} />
             ))}
           </div>
 
           {/* the bottom screen: the library, or what to press while playing */}
           <div className={`${screen} order-first col-span-2 aspect-[4/3] bg-[#0b0b0f] sm:order-none sm:col-span-1`}>
+            <motion.div className="pointer-events-none absolute inset-0 z-10" style={{ backgroundImage: glare }} aria-hidden="true" />
             {playing ? (
               <div className="flex h-full flex-col justify-between p-3 text-white">
                 <div>
@@ -327,10 +401,10 @@ export const GamePocket = () => {
 
           {/* A and B */}
           <div className="relative h-[84px] w-[72px] justify-self-end">
-            <HwButton label={playing ? "A" : "A, play"} onDown={() => btnA(true)} onUp={() => btnA(false)} className="absolute right-0 top-2 grid h-10 w-10 place-items-center rounded-full bg-svc-accent text-[13px] font-black text-svc-on-accent shadow-[inset_0_-3px_0_rgba(0,0,0,0.25)]">
+            <HwButton label={playing ? "A" : "A, play"} onDown={() => btnA(true)} onUp={() => btnA(false)} className="absolute right-0 top-2 grid h-10 w-10 place-items-center rounded-full bg-svc-accent text-[13px] font-black text-svc-on-accent shadow-[0_4px_0_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] active:translate-y-[3px] active:shadow-none">
               A
             </HwButton>
-            <HwButton label={playing?.site ? "B, back to games" : "B"} onDown={() => btnB(true)} onUp={() => btnB(false)} className="absolute bottom-2 left-0 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-[13px] font-black text-white shadow-[inset_0_-3px_0_rgba(0,0,0,0.35)]">
+            <HwButton label={playing?.site ? "B, back to games" : "B"} onDown={() => btnB(true)} onUp={() => btnB(false)} className="absolute bottom-2 left-0 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-[13px] font-black text-white shadow-[0_4px_0_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.15)] active:translate-y-[3px] active:shadow-none">
               B
             </HwButton>
           </div>
@@ -351,6 +425,9 @@ export const GamePocket = () => {
           </div>
         </div>
       </div>
+      </div>
+      </motion.div>
+      </motion.div>
     </div>
   );
 };
