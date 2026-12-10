@@ -274,7 +274,7 @@ export const GamePocket = () => {
       {/* the lid: the top screen, leaning on its hinge */}
       <motion.div className="relative [transform-style:preserve-3d]" animate={{ rotateX: lidLean }} transition={{ type: "spring", stiffness: 90, damping: 16 }} style={{ transformOrigin: "50% 100%" }}>
       <Depth radius="rounded-t-[30px] rounded-b-[10px]" />
-      <div className="relative rounded-t-[30px] rounded-b-[10px] bg-gradient-to-b from-svc-device to-svc-ink p-4 pb-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] ring-1 ring-svc-border sm:p-5">
+      <div style={{ transform: "translateZ(1px)" }} className="relative rounded-t-[30px] rounded-b-[10px] bg-gradient-to-b from-svc-device to-svc-ink p-4 pb-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] ring-1 ring-svc-border sm:p-5">
         <div className="mb-2.5 flex items-center justify-between px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
           <span className="flex items-center gap-1.5">
             <span className={`h-1.5 w-1.5 rounded-full ${playing ? "bg-svc-success" : "bg-svc-accent"}`} aria-hidden="true" /> {playing ? "Playing" : "Power"}
@@ -339,7 +339,7 @@ export const GamePocket = () => {
       {/* the base: D-pad, bottom screen, buttons */}
       <div className="relative [transform-style:preserve-3d]">
       <Depth radius="rounded-b-[30px] rounded-t-[10px]" />
-      <div className="relative rounded-b-[30px] rounded-t-[10px] bg-gradient-to-b from-svc-device to-svc-ink p-4 pt-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] ring-1 ring-svc-border sm:p-5">
+      <div style={{ transform: "translateZ(1px)" }} className="relative rounded-b-[30px] rounded-t-[10px] bg-gradient-to-b from-svc-device to-svc-ink p-4 pt-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] ring-1 ring-svc-border sm:p-5">
         <div className="grid grid-cols-2 items-center gap-x-3 gap-y-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-4">
           {/* D-pad */}
           <div className="relative grid h-[84px] w-[84px] grid-cols-3 grid-rows-3 justify-self-start" aria-label="D-pad" role="group">
@@ -392,12 +392,13 @@ export const GamePocket = () => {
                         aria-pressed={on}
                         aria-label={`${g.title}${on ? ", selected. Press again to play" : ""}`}
                         onClick={() => (on ? start(g) : setSel(i))}
-                        className={`group/cart relative block h-full w-full overflow-hidden rounded-[6px] text-left text-white transition-[transform,box-shadow,filter] duration-200 ease-out ${focusRing} ${
-                          on ? "z-10 scale-[1.06] shadow-[0_0_0_2px_white,0_6px_16px_rgba(0,0,0,0.6)]" : "brightness-[0.72] saturate-[0.85] hover:brightness-100 hover:saturate-100"
+                        className={`group/cart relative block h-full w-full overflow-hidden rounded-[6px] text-left text-white transition-[transform,box-shadow] duration-200 ease-out ${focusRing} ${
+                          on ? "z-10 scale-[1.06] shadow-[0_0_0_2px_white,0_6px_16px_rgba(0,0,0,0.6)]" : ""
                         }`}
                         style={{ background: g.art[1] }}
                       >
-                        <img src={g.cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-300 group-hover/cart:scale-105" />
+                        <img src={g.cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+                        {!on && <span className="absolute inset-0 bg-black/30 transition-opacity duration-150 group-hover/cart:opacity-0" aria-hidden="true" />}
                         {/* the cartridge's label: a colour band and the name */}
                         <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: g.art[0] }} aria-hidden="true" />
                         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-1.5 pb-1 pt-4">
