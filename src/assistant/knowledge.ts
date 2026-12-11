@@ -36,7 +36,7 @@ export const knowledge: Entry[] = [
     id: "who",
     asks: ["who are you", "tell me about yourself", "introduce yourself", "who is shajith", "about you", "what do you do", "summary", "elevator pitch"],
     answer:
-      "I'm **Shajith Sasikumar**, an **Electrical Engineering** student at Western University, doing a dual degree with an **Ivey HBA**. I build AI tools, web apps and hardware projects, and I run a small business making AI receptionists and websites for local businesses. I like problems that need both the engineering and the business side.",
+      "I'm **Shajith Sasikumar**, an **Electrical Engineering** student at Western University. I build AI tools, web apps and hardware projects, and I run a small business making AI receptionists and websites for local businesses. I like problems that need both the engineering and the business side.",
     follow: ["What are you building right now?", "What internships have you done?", "Why engineering and business?"],
   },
   {
@@ -48,7 +48,7 @@ export const knowledge: Entry[] = [
   },
   {
     id: "why-dual",
-    asks: ["why engineering and business", "why ivey", "why dual degree", "why electrical engineering", "why did you choose your program", "why hba"],
+    asks: ["why engineering and business", "why electrical engineering", "why did you choose your program"],
     answer:
       "I never wanted to choose between building things and understanding the business behind them. Running a clothing brand at 15 and now my AI business showed me the best ideas need both: something that works, and a reason people will pay for it.",
     follow: ["Tell me about the clothing brand", "Tell me about your business"],

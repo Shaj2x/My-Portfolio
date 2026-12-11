@@ -11,10 +11,10 @@ export interface TimelineItem {
 
 export const education: TimelineItem[] = [
   {
-    title: "BESc + Ivey HBA",
+    title: "BESc, Electrical Engineering",
     org: "Western University",
     date: "2025 – 2029 (Expected)",
-    description: "Dual degree in Electrical Engineering and Ivey Honors Business Administration.",
+    description: "Bachelor of Engineering Science in Electrical Engineering.",
     type: "education",
   },
   {
@@ -335,7 +335,7 @@ export const featuredProjects = [
 
 export const profile = {
   name: "Shajith Sasikumar",
-  tagline: "Electrical Engineering + Ivey HBA @ Western University. AI builder, entrepreneur, and full-stack developer.",
+  tagline: "Electrical Engineering @ Western University. AI builder, entrepreneur, and full-stack developer.",
   email: "shajithskumar@gmail.com",
   github: "https://github.com/Shaj2x",
   linkedin: "https://www.linkedin.com/in/shajith-sasikumar-5080a5344/",
@@ -350,12 +350,12 @@ export const profile = {
    * A photo of me for the services page (put the file in public/, e.g. "/me.jpg"). Square works best.
    * Left empty, the profile card shows an "SS" monogram instead.
    */
-  photo: "",
+  photo: "/me.jpg",
   /**
    * The About me lines on the services page, beside the photo. A placeholder for now: replace it with
    * your own words.
    */
-  servicesAbout: "I'm studying Electrical Engineering at Western alongside an Ivey HBA, and I build AI tools and websites for businesses.",
+  servicesAbout: "I'm studying Electrical Engineering at Western, and I build AI tools and websites for businesses.",
 };
 
 /** the whiteboard in the room: what I'm building right now. Keep it to three or four short lines. */
@@ -372,9 +372,7 @@ export const aboutParagraphs: { text: string; strong?: boolean }[][] = [
   [
     { text: "I'm an " },
     { text: "Electrical Engineering", strong: true },
-    { text: " student at Western University, working toward a dual degree with an " },
-    { text: "Ivey HBA", strong: true },
-    { text: ". I picked it because I never wanted to choose between building things and understanding the business behind them. I'm happiest when a problem needs a little of both." },
+    { text: " student at Western University. I never wanted to choose between building things and understanding the business behind them, and I'm happiest when a problem needs a little of both." },
   ],
   [
     { text: "At 15, I co-founded a streetwear brand, and watching it grow to " },

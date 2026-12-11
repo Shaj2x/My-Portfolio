@@ -32,7 +32,7 @@ const person = {
   name: NAME,
   url: SITE,
   jobTitle: "Electrical Engineering student",
-  description: "Electrical Engineering + Ivey HBA student at Western University. AI builder, entrepreneur and full-stack developer.",
+  description: "Electrical Engineering student at Western University. AI builder, entrepreneur and full-stack developer.",
   affiliation: { "@type": "CollegeOrUniversity", name: "Western University", url: "https://www.uwo.ca" },
   alumniOf: { "@type": "HighSchool", name: "Chinguacousy Secondary School" },
   address: { "@type": "PostalAddress", addressLocality: "London", addressRegion: "ON", addressCountry: "CA" },
@@ -50,7 +50,7 @@ export const pages: SeoPage[] = [
   {
     path: "/quick",
     title: `${NAME} · Portfolio`,
-    description: "Electrical Engineering + Ivey HBA at Western University. Projects, internships, skills and contact, all on one page.",
+    description: "Electrical Engineering at Western University. Projects, internships, skills and contact, all on one page.",
     image: "/og.jpg",
     imageAlt: "Shajith's dorm room in 3D at night: a red bed under the window, a lit floor lamp, and a desk with a curved monitor.",
     data: { "@context": "https://schema.org", "@type": "ProfilePage", url: `${SITE}/quick`, mainEntity: person },

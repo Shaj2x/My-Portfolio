@@ -255,7 +255,7 @@ const derived: (Omit<Entry, "answer"> & { reply: () => Reply })[] = [
       const uni = education[0];
       const [start, end] = uni.date.match(/\d{4}/g) ?? [];
       return {
-        text: `I'm at **${uni.org}** doing a dual degree: **Electrical Engineering** (BESc) and an **Ivey HBA**.${start && end ? ` I started in ${start} and ${/expected/i.test(uni.date) ? "expect to graduate" : "graduate"} in ${end}.` : ""}`,
+        text: `I'm at **${uni.org}** studying **Electrical Engineering** (BESc).${start && end ? ` I started in ${start} and ${/expected/i.test(uni.date) ? "expect to graduate" : "graduate"} in ${end}.` : ""}`,
         follow: ["Why engineering and business?", "What internships have you done?"],
       };
     },
