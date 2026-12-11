@@ -33,7 +33,7 @@ export const WORK = [
     year: "2026",
     text: "Turns a photo of a circuit schematic, hand-drawn or from a textbook, into a working simulation: a Rust solver running in the browser with live plots, and an AI that explains the answer step by step.",
     media: "schematica-circuits",
-    href: "https://shaj2x.github.io/schematica-circuits/",
+    href: "/work/schematica",
   },
   {
     title: "Marq Living",
