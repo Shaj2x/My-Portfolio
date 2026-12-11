@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { HOME_TZ, ZONES } from "./worldZones";
+import { HOME_TZ, getZones } from "./worldZones";
+
+const ZONES = getZones();
 
 describe("world clock zones", () => {
   it("starts with Toronto", () => {

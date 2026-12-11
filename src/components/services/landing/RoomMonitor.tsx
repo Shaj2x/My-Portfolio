@@ -47,7 +47,20 @@ export const RoomMonitor = () => {
       room?.setPaused(!visible);
     });
     io.observe(container);
-    import("@/components/room/createPlainRoom")
+    // build the room once the page has drawn and the browser is idle, not while it's still drawing
+    // the page: the boot screen covers it for 4.6s anyway, and on a phone the 3D setup would
+    // otherwise hold up everything else on first load
+    const idle = new Promise<void>((done) => {
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          // Safari has no requestIdleCallback: a short wait does the same job there
+          if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(() => done(), { timeout: 1200 });
+          else setTimeout(done, 300);
+        }),
+      );
+    });
+    idle
+      .then(() => import("@/components/room/createPlainRoom"))
       .then(({ createPlainRoom }) => {
         if (cancelled) return;
         try {
