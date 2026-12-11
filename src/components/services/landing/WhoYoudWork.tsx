@@ -92,7 +92,7 @@ export const WhoYoudWork = () => {
           <span className="font-unbounded grid h-9 w-9 shrink-0 place-items-center rounded-full bg-svc-accent text-[12px] font-bold text-svc-on-accent" aria-hidden="true">
             SS
           </span>
-          <p className="text-[15px] font-semibold leading-snug text-svc-text">Shajith, every step: planning, design, code, testing and support.</p>
+          <p className="text-[15px] font-semibold leading-snug text-svc-text">I handle every step: planning, design, code, testing and support.</p>
         </motion.div>
 
         <ul className="mt-6 grid gap-3 border-t border-svc-border pt-6 text-[15px] leading-[1.5] text-svc-text sm:grid-cols-2">
