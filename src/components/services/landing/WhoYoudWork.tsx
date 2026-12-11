@@ -4,6 +4,7 @@ import { profile } from "@/data/portfolio";
 import { EASE_OUT } from "./motion";
 import { focusRing } from "./ui";
 import { WorldClock } from "./WorldClock";
+import { FavouritesCollage } from "./FavouritesCollage";
 
 /*
  * Who you'd work with: a profile card (who, where, links) beside a picture of the claim in the
@@ -104,7 +105,7 @@ export const WhoYoudWork = () => {
           </li>
         </ul>
 
-        {/* a short about me, in my words, with my photo on the right */}
+        {/* a short about me, in my words, with a collage of my favourite things on the right */}
         <div className="mt-auto pt-8">
           <div className="grid items-center gap-5 rounded-[18px] border border-svc-border bg-svc-bg/60 p-5 sm:grid-cols-2 sm:gap-6 sm:p-6">
             <div>
@@ -112,20 +113,7 @@ export const WhoYoudWork = () => {
               <p className="mt-3 text-[15px] leading-[1.6] text-svc-secondary">{profile.servicesAbout}</p>
             </div>
             <div className="order-first flex justify-center sm:order-none">
-              {profile.photo ? (
-                <img
-                  src={profile.photo}
-                  alt={profile.name}
-                  width={176}
-                  height={176}
-                  loading="lazy"
-                  className="h-40 w-40 rounded-full object-cover shadow-svc-lift ring-4 ring-svc-surface sm:h-44 sm:w-44"
-                />
-              ) : (
-                <span className="font-unbounded grid h-40 w-40 place-items-center rounded-full bg-svc-accent text-4xl font-bold tracking-[-0.04em] text-svc-on-accent shadow-svc-lift sm:h-44 sm:w-44" aria-hidden="true">
-                  SS
-                </span>
-              )}
+              <FavouritesCollage />
             </div>
           </div>
         </div>
