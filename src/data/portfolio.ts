@@ -351,6 +351,11 @@ export const profile = {
    * Left empty, the profile card shows an "SS" monogram instead.
    */
   photo: "",
+  /**
+   * The About me lines on the services page, beside the photo. A placeholder for now: replace it with
+   * your own words.
+   */
+  servicesAbout: "I'm studying Electrical Engineering at Western alongside an Ivey HBA, and I build AI tools and websites for businesses.",
 };
 
 /** the whiteboard in the room: what I'm building right now. Keep it to three or four short lines. */

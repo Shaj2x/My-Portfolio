@@ -76,7 +76,7 @@ export const caseStudies: CaseStudy[] = [
     facts: [
       { label: "Role", value: "Solo" },
       { label: "Stack", value: "Python, FastAPI, Go, Kafka, Postgres + pgvector, Redis, Docker, React" },
-      { label: "Status", value: "4 of 7 phases done: indexer, sandbox and agents work end to end" },
+      { label: "Status", value: "All 7 phases done: agents, sandbox, dashboard, pull requests, Kubernetes and CI" },
     ],
     story: [
       "I run a small business building AI receptionists and booking pages for local businesses. One afternoon a client asked me to add Sunday hours to their booking page. It was a two-minute change, so I made it and pushed it live without testing.",
@@ -104,8 +104,13 @@ export const caseStudies: CaseStudy[] = [
       { title: "A loop that can't run forever", text: "At most three attempts per job, a cost budget checked before every AI call, and stuck detection: if the Debugger produces a patch it already tried, the job stops instead of paying for the same failure again." },
       { title: "No agent framework", text: "The whole loop is a small hand-written state machine, about a hundred lines for the agent base. It is easy to test, easy to read in a log, and works with Claude, GPT or an offline mock." },
     ],
-    status: "The indexer, the sandbox runner and the five-agent loop work end to end on sample repos, including the debug loop recovering from a failed first attempt. The demo above is that loop running for real.",
-    next: ["Phase 5: REST API, GitHub integration and pull requests", "Phase 6: the review dashboard with a live timeline and diff viewer", "Phase 7: Kubernetes, CI and metrics"],
+    status: "All seven phases are done: the indexer, the sandbox runner and the five-agent loop, a REST API over Kafka, the review dashboard, pull requests on approval, Kubernetes manifests, CI and Prometheus metrics. Without an API key it runs in an honest demo mode, where a scripted model plays the agents and everything around them is real. The demo above is that flow, recorded from the full stack.",
+    next: [
+      "Evaluate the agents, not just test them: a nightly benchmark of real issues tracking pass rate, iterations and cost",
+      "Stronger sandbox isolation: each validation as its own Kubernetes Job under gVisor, with no privileged sidecar",
+      "Smarter retrieval: embeddings plus a symbol graph and keyword search, with agents asking for more context mid-task",
+      "A GitHub App that reindexes only changed files on push, and PR comments as a second review surface",
+    ],
   },
   {
     slug: "schematica",
@@ -115,7 +120,7 @@ export const caseStudies: CaseStudy[] = [
     facts: [
       { label: "Role", value: "Solo" },
       { label: "Stack", value: "Rust, WebAssembly, React, TypeScript, FastAPI, Postgres, OpenCV, YOLOv8, Claude" },
-      { label: "Status", value: "5 of 6 phases done; try the browser build live" },
+      { label: "Status", value: "All 6 phases done; try the browser build live" },
     ],
     story: [
       "Studying circuits, I'd spend hours stuck on textbook problems with only a final answer in the back of the book. When my answer didn't match, I had no way to see where I'd gone wrong: a sign, a units slip, or the whole method.",
@@ -142,9 +147,15 @@ export const caseStudies: CaseStudy[] = [
       { title: "AI writes, the solver checks", text: "After Claude writes an explanation, every number in it with a unit is compared against what the solver computed. Anything that doesn't match is flagged above the steps. With no API key it falls back to a template, so it never stops working." },
       { title: "Check my work without AI", text: "Deciding right or wrong, and spotting the common mistakes, is plain maths: a wrong sign, a prefix off by a thousand, or another part's current. Otherwise it plugs your own numbers into the node equation and shows where it doesn't balance." },
       { title: "Detect symbols, trace wires", text: "The model only answers \"which symbols are where\". Connections come from the drawing itself: erase the symbols, and each remaining stroke of ink is a wire. When it gets a circuit wrong, you can see which step failed." },
+      { title: "Measured against the standard", text: "On 213 DC circuits it agrees with ngspice, the long-standing reference simulator, to 4.5 parts per billion, and transient results agree to better than 3 parts in 100,000. A 145-node circuit solves in under a millisecond in the browser." },
     ],
-    status: "Drawing, the WebAssembly solver, transient plots, saved circuits, explanations, check my work and photo recognition all work. The browser build is live; saving, explanations and photos need the backend.",
-    next: ["Docker and CI for the full stack", "Benchmarks for the solver", "More training data for the photo model"],
+    status: "All six phases are done: drawing, the WebAssembly solver, transient plots, saved circuits, explanations, check my work and photo recognition, plus Docker, CI and benchmarks. The browser build is live; the full app, with saving, explanations and photos, runs from one Docker image or deploys to Render.",
+    next: [
+      "Train the photo model and publish its accuracy on handwriting it has never seen",
+      "Pulse and sine sources, so transient runs go beyond step responses",
+      "Zoom and pan for larger circuits",
+      "Detect source polarity from the photo instead of assuming it",
+    ],
   },
 ];
 

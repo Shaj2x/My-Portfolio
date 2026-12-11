@@ -104,19 +104,29 @@ export const WhoYoudWork = () => {
           </li>
         </ul>
 
-        {/* a short about me */}
+        {/* a short about me, in my words, with my photo on the right */}
         <div className="mt-auto pt-8">
-          <div className="rounded-[18px] border border-svc-border bg-svc-bg/60 p-5 sm:p-6">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-svc-muted">About me</p>
-            <p className="mt-3 text-[15px] leading-[1.6] text-svc-secondary">
-              I'm studying <span className="font-semibold text-svc-text">Electrical Engineering</span> at Western alongside an{" "}
-              <span className="font-semibold text-svc-text">Ivey HBA</span>, because I never wanted to choose between building things and understanding the business behind
-              them. At 15 I co-founded a streetwear brand that grew to <span className="font-semibold text-svc-text">10K+ followers</span>, which taught me marketing faster
-              than any class.
-            </p>
-            <p className="mt-3 text-[15px] leading-[1.6] text-svc-secondary">
-              Now I build AI tools and websites for businesses. The goal is simple: make the tech feel easy, so owners can get back to the work they actually love.
-            </p>
+          <div className="grid items-center gap-5 rounded-[18px] border border-svc-border bg-svc-bg/60 p-5 sm:grid-cols-2 sm:gap-6 sm:p-6">
+            <div>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-svc-muted">About me</p>
+              <p className="mt-3 text-[15px] leading-[1.6] text-svc-secondary">{profile.servicesAbout}</p>
+            </div>
+            <div className="order-first flex justify-center sm:order-none">
+              {profile.photo ? (
+                <img
+                  src={profile.photo}
+                  alt={profile.name}
+                  width={176}
+                  height={176}
+                  loading="lazy"
+                  className="h-40 w-40 rounded-full object-cover shadow-svc-lift ring-4 ring-svc-surface sm:h-44 sm:w-44"
+                />
+              ) : (
+                <span className="font-unbounded grid h-40 w-40 place-items-center rounded-full bg-svc-accent text-4xl font-bold tracking-[-0.04em] text-svc-on-accent shadow-svc-lift sm:h-44 sm:w-44" aria-hidden="true">
+                  SS
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </motion.div>

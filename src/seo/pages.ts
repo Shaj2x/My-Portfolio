@@ -75,11 +75,11 @@ export const pages: SeoPage[] = [
   ),
   {
     path: "/services",
-    title: `What I provide · ${NAME}`,
+    title: `Shajith's Studio · AI Systems, Web Design and Brand`,
     description:
-      "AI receptionists, automation, websites, brand identity, voice agents and custom AI tools for businesses, plus 1-on-1 tutoring and mentorship through ABA Tutoring.",
-    image: "/og.jpg",
-    imageAlt: "Shajith's dorm room in 3D at night: a red bed under the window, a lit floor lamp, and a desk with a curved monitor.",
+      "AI systems, websites, social media marketing and brand identity for small businesses, planned, built and supported by one person. Plus 1-on-1 tutoring through ABA Tutoring.",
+    image: "/og/services.jpg",
+    imageAlt: "Shajith's Studio: AI systems, web design, social media and brand identity for small businesses, beside a 3D view of Shajith's room.",
     data: {
       "@context": "https://schema.org",
       "@type": "ProfessionalService",
