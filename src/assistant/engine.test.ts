@@ -5,7 +5,7 @@ import { answer } from "./engine";
 const cases: [string, string][] = [
   ["hi", "Ask me about"],
   ["Who are you?", "Electrical Engineering"],
-  ["tell me about yourself", "Ivey HBA"],
+  ["tell me about yourself", "Western University"],
   ["when do you graduate", "expect to graduate"],
   ["where are you from?", "London, Ontario"],
   ["Are you open to internships?", "inbox is open"],

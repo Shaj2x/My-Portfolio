@@ -586,7 +586,7 @@ const RoomPlain = ({ hosted = false }: { hosted?: boolean }) => {
           {/* the room is the home page, so the corner carries the name instead of a way back */}
           <p className={`liquid-glass on-glass rounded-full px-4 py-2 text-sm leading-tight ${inBinoculars ? "hidden sm:block" : ""}`}>
             <span className="font-semibold text-white">Shajith Sasikumar</span>
-            <span className="ml-2 text-white/55">BESc + Ivey HBA</span>
+            <span className="ml-2 text-white/55">Electrical Engineering</span>
           </p>
           {/* the whole portfolio on one page, for anyone in a hurry */}
           {!away && (

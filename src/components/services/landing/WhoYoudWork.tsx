@@ -34,7 +34,7 @@ export const WhoYoudWork = () => {
       <div className="flex flex-col rounded-[24px] border border-svc-border bg-svc-surface p-6 shadow-svc-card sm:p-8">
         <div className="flex items-center gap-4">
           {profile.photo ? (
-            <img src={profile.photo} alt={profile.name} width={80} height={80} className="h-20 w-20 shrink-0 rounded-[20px] object-cover shadow-svc-lift ring-1 ring-svc-border" />
+            <img src={profile.photo} alt={profile.name} width={80} height={80} className="h-20 w-20 shrink-0 rounded-full object-cover shadow-svc-lift ring-2 ring-svc-border" />
           ) : (
             <span className="font-unbounded grid h-16 w-16 shrink-0 place-items-center rounded-[18px] bg-svc-accent text-xl font-bold tracking-[-0.04em] text-svc-on-accent shadow-svc-lift" aria-hidden="true">
               SS
@@ -49,7 +49,7 @@ export const WhoYoudWork = () => {
         <dl className="mt-7 grid gap-4 border-t border-svc-border pt-6 text-[15px] leading-[1.5]">
           <div>
             <dt className="text-[12px] font-semibold uppercase tracking-[0.1em] text-svc-muted">Studied</dt>
-            <dd className="mt-1 font-medium text-svc-text">Electrical Engineering + Ivey HBA, Western University</dd>
+            <dd className="mt-1 font-medium text-svc-text">Electrical Engineering, Western University</dd>
           </div>
           <div>
             <dt className="text-[12px] font-semibold uppercase tracking-[0.1em] text-svc-muted">Based in</dt>

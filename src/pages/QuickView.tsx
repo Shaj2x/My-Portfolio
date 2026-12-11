@@ -320,7 +320,7 @@ const QuickView = () => {
             </Reveal>
             <div className="grid grid-cols-2 content-start gap-3">
               {[
-                ["2", "degrees, one program: BESc and Ivey HBA"],
+                ["2029", "expected graduation, Electrical Engineering at Western"],
                 ["10K+", "followers on the streetwear brand I started at 15"],
                 ["96.3%", "four-year high school average"],
                 ["3", "leadership roles at school and in my community"],
