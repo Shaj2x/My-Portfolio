@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
-import { BarChart3, Cherry, Crown, ExternalLink, Gamepad2, Maximize2, Minimize2, Sparkles, Timer, Trophy, Volume2, VolumeX, type LucideIcon } from "lucide-react";
+import { BarChart3, Cherry, Crown, ExternalLink, Gamepad2, LayoutGrid, Maximize2, Minimize2, Sparkles, Timer, Trophy, Volume2, VolumeX, type LucideIcon } from "lucide-react";
 import { useGameSound } from "@/components/gameSound";
 import { demoLinks, projectPreviews } from "@/data/portfolio";
 import { focusRing } from "./ui";
@@ -103,7 +103,7 @@ const Fit = ({ children }: { children: ReactNode }) => {
 const ScaleFit = ({ w, h, children }: { w: number; h?: number; children: ReactNode }) => {
   const stage = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const [box, setBox] = useState({ k: 1, fill: false });
+  const [box, setBox] = useState({ k: 1, fill: false, bw: w });
   useLayoutEffect(() => {
     const el = stage.current;
     const kid = inner.current;
@@ -113,8 +113,10 @@ const ScaleFit = ({ w, h, children }: { w: number; h?: number; children: ReactNo
       const sh = el.clientHeight;
       const bh = h ?? kid.scrollHeight;
       if (!sw || !sh || !bh) return;
-      const k = Math.min(sw / w, sh / bh);
-      setBox((b) => (Math.abs(b.k - k) < 0.001 && b.fill === k >= 1 ? b : { k, fill: k >= 1 }));
+      // a page with a fixed height widens to the screen's shape, so a wide screen has no bands
+      const bw = h ? Math.max(w, Math.round((h * sw) / sh)) : w;
+      const k = Math.min(sw / bw, sh / bh);
+      setBox((b) => (Math.abs(b.k - k) < 0.001 && b.fill === k >= 1 && b.bw === bw ? b : { k, fill: k >= 1, bw }));
     };
     const ro = new ResizeObserver(fit);
     ro.observe(el);
@@ -130,7 +132,7 @@ const ScaleFit = ({ w, h, children }: { w: number; h?: number; children: ReactNo
         style={
           box.fill && h
             ? { width: "100%", height: "100%", transform: "translate(-50%, -50%)" }
-            : { width: w, height: h, transform: `translate(-50%, -50%) scale(${Math.min(box.k, h ? 1 : box.k)})`, transformOrigin: "50% 50%" }
+            : { width: box.bw, height: h, transform: `translate(-50%, -50%) scale(${Math.min(box.k, h ? 1 : box.k)})`, transformOrigin: "50% 50%" }
         }
       >
         {children}
@@ -309,16 +311,22 @@ export const GamePocket = () => {
   const zy = useMotionValue(0);
   const zk = useMotionValue(1);
   const [origin, setOrigin] = useState("50% 50%");
+  /** the top screen's height while zoomed: it widens to the display's shape instead of staying 4:3 */
+  const topH = useMotionValue(0);
+  const [stretch, setStretch] = useState(false);
   const zoomEase = [0.65, 0, 0.35, 1] as const;
   // the page's <main> stacks below the sticky header, so lift it while zoomed in (and on the way out)
   const lift = (on: boolean) => {
     const main = root.current?.closest("main");
     if (main) main.style.zIndex = on ? "130" : "";
   };
+  /** the page's scroll position when zoomed in: held there, since the lid changes shape underneath */
+  const pinned = useRef(0);
   const zoomIn = (quick = false) => {
     const r = root.current;
     const sc = top.current;
     if (!r || !sc) return;
+    if (window.scrollY !== pinned.current) window.scrollTo(0, pinned.current);
     // measure at rest: take the zoom off the element itself for the measurement and put it straight
     // back (motion values only reach the DOM on the next frame, so they can't be used for this)
     const was = r.style.transform;
@@ -326,24 +334,37 @@ export const GamePocket = () => {
     const rr = r.getBoundingClientRect();
     const sr = sc.getBoundingClientRect();
     r.style.transform = was;
-    const ox = sr.left - rr.left + sr.width / 2;
-    const oy = sr.top - rr.top + sr.height / 2;
-    setOrigin(`${ox}px ${oy}px`);
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     // frame it like a close-up: the screen takes most of the display, with the top bezel and its
     // label in view above it and a strip of the shell below
     const above = vh * 0.12;
     const below = vh * 0.045;
-    const k = Math.min((vw - 32) / sr.width, (vh - above - below) / sr.height);
-    const tx = vw / 2 - (sr.left + sr.width / 2);
-    const ty = above + (vh - above - below) / 2 - (sr.top + sr.height / 2);
+    const availW = vw - 32;
+    const availH = vh - above - below;
+    // the lid stretches to the display's shape (never taller than 4:3), so the game fills it edge to edge
+    const w = sr.width;
+    const h = Math.min(w * 0.75, w * (availH / availW));
+    const ox = sr.left - rr.left + w / 2;
+    const oy = sr.top - rr.top + h / 2;
+    setOrigin(`${ox}px ${oy}px`);
+    const k = Math.min(availW / w, availH / h);
+    const tx = vw / 2 - (sr.left + w / 2);
+    const ty = above + availH / 2 - (sr.top + h / 2);
     const t = { duration: reduce ? 0 : quick ? 0.3 : 0.8, ease: zoomEase };
+    if (!stretch) {
+      topH.set(sr.height);
+      setStretch(true);
+    }
+    void animate(topH, h, t);
     void animate(zk, k, t);
     void animate(zx, tx, t);
     void animate(zy, ty, t);
   };
   const fullScreen = async () => {
+    pinned.current = window.scrollY;
+    // the browser would scroll to keep its place as the lid changes shape; that would move the target
+    document.documentElement.style.overflowAnchor = "none";
     lift(true);
     setFull(true);
     try {
@@ -372,10 +393,16 @@ export const GamePocket = () => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     setFull(false);
     const t = { duration: reduce ? 0 : 0.6, ease: zoomEase };
+    const w = top.current?.offsetWidth ?? 0;
+    void animate(topH, w * 0.75, t).then(() => {
+      if (zk.get() === 1) setStretch(false);
+    });
     void animate(zx, 0, t);
     void animate(zy, 0, t);
     void animate(zk, 1, t).then(() => {
-      if (zk.get() === 1) lift(false);
+      if (zk.get() !== 1) return;
+      lift(false);
+      document.documentElement.style.overflowAnchor = "";
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- motion values are stable
   }, [reduce]);
@@ -397,6 +424,11 @@ export const GamePocket = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => zoomIn(true));
     };
+    // hold the page where it was, whatever tries to scroll it
+    const onScroll = () => {
+      if (window.scrollY !== pinned.current) window.scrollTo(0, pinned.current);
+    };
+    window.addEventListener("scroll", onScroll);
     document.addEventListener("fullscreenchange", onChange);
     window.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", onResize);
@@ -406,6 +438,7 @@ export const GamePocket = () => {
       document.removeEventListener("fullscreenchange", onChange);
       window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
       document.body.style.overflow = overflow;
     };
@@ -431,7 +464,7 @@ export const GamePocket = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: { delay: reduce ? 0 : 0.6, duration: 0.25 } }}
           exit={{ opacity: 0, transition: { duration: 0.15 } }}
-          className={`fixed right-4 top-4 z-[3] inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-[13px] font-semibold text-white ring-1 ring-white/15 backdrop-blur hover:bg-white/20 ${focusRing}`}
+          className={`fixed inset-x-0 top-4 z-[3] mx-auto flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-[13px] font-semibold text-white ring-1 ring-white/15 backdrop-blur hover:bg-white/20 ${focusRing}`}
         >
           <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" /> Exit full screen
         </motion.button>
@@ -461,7 +494,7 @@ export const GamePocket = () => {
             SS<span className="text-svc-accent-text">·</span>Pocket
           </span>
         </div>
-        <div ref={top} className={`${screen} aspect-[4/3]`}>
+        <motion.div ref={top} className={`${screen} aspect-[4/3]`} style={stretch ? { height: topH, aspectRatio: "auto" } : undefined}>
           <motion.div className="pointer-events-none absolute inset-0 z-10" style={{ backgroundImage: glare }} aria-hidden="true" />
           {playing ? (
             <Suspense fallback={<div className="grid h-full place-items-center text-[13px] text-white/60">Loading {playing.title}…</div>}>
@@ -506,7 +539,7 @@ export const GamePocket = () => {
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
         {/* speaker grilles */}
         <div className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1" aria-hidden="true">
           {Array.from({ length: 6 }, (_, i) => (
@@ -544,26 +577,50 @@ export const GamePocket = () => {
           <div className={`${screen} order-first col-span-2 aspect-[4/3] bg-[#0b0b0f] sm:order-none sm:col-span-1`}>
             <motion.div className="pointer-events-none absolute inset-0 z-10" style={{ backgroundImage: glare }} aria-hidden="true" />
             {playing ? (
-              <div className="flex h-full flex-col justify-between p-3 text-white">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">Now playing</p>
-                  <p className="font-unbounded text-[15px] font-bold leading-tight">{playing.title}</p>
-                  <p className="mt-1.5 text-[12px] leading-snug text-white/75">{playing.how}</p>
+              <motion.div
+                key="now"
+                className="relative flex h-full flex-col p-3 text-white"
+                initial={reduce ? false : { opacity: 0, transform: "translateY(6px)" }}
+                animate={{ opacity: 1, transform: "translateY(0px)" }}
+                transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+              >
+                {/* the game's own art, softly behind */}
+                <img src={playing.cover} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-md" aria-hidden="true" />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/70 to-black/90" aria-hidden="true" />
+
+                <div className="relative flex items-center gap-2.5">
+                  <img src={playing.cover} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover object-top ring-1 ring-white/20" />
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white/55">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-svc-success" aria-hidden="true" /> Now playing
+                    </p>
+                    <p className="font-unbounded truncate text-[14px] font-bold leading-tight">{playing.title}</p>
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <button type="button" onClick={back} className={`rounded-full bg-white/15 px-3 py-1.5 text-[12px] font-semibold hover:bg-white/25 ${focusRing}`}>
-                    ← Games
+
+                {/* how to play, as key chips */}
+                <ul className="relative mt-2.5 flex flex-wrap gap-1" aria-label="Controls">
+                  {playing.how.split(" · ").map((h) => (
+                    <li key={h} className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10.5px] font-medium leading-snug text-white/85 ring-1 ring-white/10">
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className={`relative mt-auto grid gap-1.5 ${playing.site ? "grid-cols-3" : "grid-cols-2"}`}>
+                  <button type="button" onClick={back} className={`flex flex-col items-center gap-0.5 rounded-lg bg-white/10 py-1.5 text-[11px] font-semibold ring-1 ring-white/10 transition-colors duration-150 hover:bg-white/20 active:scale-[0.97] ${focusRing}`}>
+                    <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" /> Games
                   </button>
-                  <button type="button" onClick={() => void fullScreen()} className={`inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-[12px] font-semibold hover:bg-white/25 ${focusRing}`}>
-                    <Maximize2 className="h-3 w-3" aria-hidden="true" /> Full
+                  <button type="button" onClick={() => void fullScreen()} className={`flex flex-col items-center gap-0.5 rounded-lg bg-white py-1.5 text-[11px] font-semibold text-black transition-colors duration-150 hover:bg-white/85 active:scale-[0.97] ${focusRing}`}>
+                    <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" /> Full screen
                   </button>
                   {playing.site && (
-                    <a href={playing.site} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-[12px] font-semibold hover:bg-white/25 ${focusRing}`}>
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" /> Open
+                    <a href={playing.site} target="_blank" rel="noopener noreferrer" className={`flex flex-col items-center gap-0.5 rounded-lg bg-white/10 py-1.5 text-[11px] font-semibold ring-1 ring-white/10 transition-colors duration-150 hover:bg-white/20 active:scale-[0.97] ${focusRing}`}>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> Open site
                     </a>
                   )}
                 </div>
-              </div>
+              </motion.div>
             ) : (
               <ul className="grid h-full grid-cols-3 grid-rows-3 gap-[5px] p-[7px]" aria-label="Games">
                 {GAMES.map((g, i) => {
