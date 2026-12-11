@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { BarChart3, Cherry, Crown, ExternalLink, Gamepad2, LayoutGrid, Maximize2, Minimize2, Sparkles, Timer, Trophy, Volume2, VolumeX, type LucideIcon } from "lucide-react";
 import { useGameSound } from "@/components/gameSound";
 import { demoLinks, projectPreviews } from "@/data/portfolio";
@@ -191,6 +191,8 @@ export const GamePocket = () => {
   const top = useRef<HTMLDivElement>(null);
   /** the top screen zoomed up to fill the window (and then the whole screen) */
   const [full, setFull] = useState(false);
+  const fullRef = useRef(false);
+  fullRef.current = full;
   const active = useRef(false);
   const game = GAMES[sel];
 
@@ -242,8 +244,10 @@ export const GamePocket = () => {
   const lidLean = playing ? 0 : still ? -4 : -20;
 
   const start = useCallback((g: Game) => setPlaying(g), []);
+  /** leaving a game while zoomed in zooms back out first (set below, once the camera exists) */
+  const leaveZoom = useRef<(() => void) | null>(null);
   const back = useCallback(() => {
-    setFull(false);
+    leaveZoom.current?.();
     setPlaying(null);
   }, []);
 
@@ -264,7 +268,8 @@ export const GamePocket = () => {
       const inUse = active.current || !!root.current?.contains(document.activeElement);
       if (!inUse) return;
       if (STEER.has(e.key)) e.preventDefault();
-      if (e.key === "Escape" && e.type === "keydown") back();
+      // while zoomed in, Escape only zooms back out (the camera's own handler does that)
+      if (e.key === "Escape" && e.type === "keydown" && !fullRef.current) back();
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
@@ -304,145 +309,150 @@ export const GamePocket = () => {
     }
   };
 
-  // Full screen is a camera move: the browser goes full screen, then the whole handheld scales and
-  // slides until its top screen fills the display, with the shell still around it and the room
-  // dimmed behind. Leaving plays it backwards. Nothing is remounted, so the game never restarts.
-  const zx = useMotionValue(0);
-  const zy = useMotionValue(0);
-  const zk = useMotionValue(1);
-  const [origin, setOrigin] = useState("50% 50%");
-  /** the top screen's height while zoomed: it widens to the display's shape instead of staying 4:3 */
-  const topH = useMotionValue(0);
-  const [stretch, setStretch] = useState(false);
-  const zoomEase = [0.65, 0, 0.35, 1] as const;
+  // Full screen is a camera move: the whole handheld scales and slides until its top screen fills
+  // the window, with the shell still around it and the room dimmed behind; leaving plays it
+  // backwards. It runs as one transform animation on the compositor (WAAPI), so it stays smooth while
+  // a game keeps the page busy, and nothing is remounted, so the game never restarts. The browser's
+  // own full screen isn't used: on a Mac it slides the window sideways into a new space.
+  const zoomAnim = useRef<Animation | null>(null);
+  /** the camera's resting target while zoomed in, as a transform */
+  const zoomTo = useRef("none");
+  /** the page's scroll position when zoomed in: held there, since the lid changes shape underneath */
+  const pinned = useRef(0);
+  const EASE_CAMERA = "cubic-bezier(0.65, 0, 0.35, 1)";
   // the page's <main> stacks below the sticky header, so lift it while zoomed in (and on the way out)
   const lift = (on: boolean) => {
     const main = root.current?.closest("main");
     if (main) main.style.zIndex = on ? "130" : "";
   };
-  /** the page's scroll position when zoomed in: held there, since the lid changes shape underneath */
-  const pinned = useRef(0);
-  const zoomIn = (quick = false) => {
+  /** an element's box in the viewport with every transform ignored (layout only) */
+  const restBox = (el: HTMLElement) => {
+    let x = 0;
+    let y = 0;
+    for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) {
+      x += n.offsetLeft;
+      y += n.offsetTop;
+    }
+    return { left: x - window.scrollX, top: y - window.scrollY, width: el.offsetWidth, height: el.offsetHeight };
+  };
+  /** shape the screen for the window and work out where the camera goes */
+  const aimCamera = () => {
     const r = root.current;
     const sc = top.current;
-    if (!r || !sc) return;
+    if (!r || !sc) return null;
     if (window.scrollY !== pinned.current) window.scrollTo(0, pinned.current);
-    // measure at rest: take the zoom off the element itself for the measurement and put it straight
-    // back (motion values only reach the DOM on the next frame, so they can't be used for this)
-    const was = r.style.transform;
-    r.style.transform = "none";
-    const rr = r.getBoundingClientRect();
-    const sr = sc.getBoundingClientRect();
-    r.style.transform = was;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    // frame it like a close-up: the screen takes most of the display, with the top bezel and its
-    // label in view above it and a strip of the shell below
+    // a close-up: the screen takes most of the window, with the top bezel and its label above it
     const above = vh * 0.12;
     const below = vh * 0.045;
     const availW = vw - 32;
     const availH = vh - above - below;
-    // the lid stretches to the display's shape (never taller than 4:3), so the game fills it edge to edge
-    const w = sr.width;
-    const h = Math.min(w * 0.75, w * (availH / availW));
+    // the lid widens to the window's shape (never taller than 4:3), set once before the move
+    const w = sc.offsetWidth;
+    const h = Math.round(Math.min(w * 0.75, (w * availH) / availW));
+    sc.style.aspectRatio = "auto";
+    sc.style.height = `${h}px`;
+    // keep the handheld's overall size, so nothing on the page moves (the shell fills the gap below)
+    sc.style.marginBottom = `${Math.round(w * 0.75) - h}px`;
+    const rr = restBox(r);
+    const sr = restBox(sc);
     const ox = sr.left - rr.left + w / 2;
     const oy = sr.top - rr.top + h / 2;
-    setOrigin(`${ox}px ${oy}px`);
+    r.style.transformOrigin = `${ox}px ${oy}px`;
     const k = Math.min(availW / w, availH / h);
     const tx = vw / 2 - (sr.left + w / 2);
     const ty = above + availH / 2 - (sr.top + h / 2);
-    const t = { duration: reduce ? 0 : quick ? 0.3 : 0.8, ease: zoomEase };
-    if (!stretch) {
-      topH.set(sr.height);
-      setStretch(true);
-    }
-    void animate(topH, h, t);
-    void animate(zk, k, t);
-    void animate(zx, tx, t);
-    void animate(zy, ty, t);
+    return `translate3d(${tx}px, ${ty}px, 0) scale(${k})`;
   };
-  const fullScreen = async () => {
+  const runCamera = (from: string, to: string, ms: number, done?: () => void) => {
+    const r = root.current;
+    if (!r) return;
+    zoomAnim.current?.cancel();
+    r.style.willChange = "transform";
+    const anim = r.animate([{ transform: from }, { transform: to }], { duration: reduce ? 0 : ms, easing: EASE_CAMERA, fill: "forwards" });
+    zoomAnim.current = anim;
+    anim.onfinish = () => {
+      // hold the end state as a plain style, and drop the layer hint so it re-renders sharp
+      r.style.transform = to === "none" ? "" : to;
+      anim.cancel();
+      r.style.willChange = "";
+      done?.();
+    };
+  };
+  const fullScreen = () => {
     pinned.current = window.scrollY;
     // the browser would scroll to keep its place as the lid changes shape; that would move the target
     document.documentElement.style.overflowAnchor = "none";
     lift(true);
     setFull(true);
-    try {
-      await document.documentElement.requestFullscreen?.();
-    } catch {
-      // not allowed here: zoom to the window instead
-    }
-    // going full screen resizes the window, on some systems with its own animation: wait until the
-    // size has held still for a moment (at most a second) before aiming the zoom
-    await new Promise<void>((done) => {
-      let last = `${window.innerWidth}x${window.innerHeight}`;
-      let still = 0;
-      const t0 = performance.now();
-      const step = () => {
-        const now = `${window.innerWidth}x${window.innerHeight}`;
-        still = now === last ? still + 1 : 0;
-        last = now;
-        if (still >= 8 || performance.now() - t0 > 1000) done();
-        else requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
-    zoomIn();
+    const to = aimCamera();
+    if (!to) return;
+    zoomTo.current = to;
+    runCamera("none", to, 650);
   };
   const exitFull = useCallback(() => {
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    if (zoomTo.current === "none") return;
     setFull(false);
-    const t = { duration: reduce ? 0 : 0.6, ease: zoomEase };
-    const w = top.current?.offsetWidth ?? 0;
-    void animate(topH, w * 0.75, t).then(() => {
-      if (zk.get() === 1) setStretch(false);
-    });
-    void animate(zx, 0, t);
-    void animate(zy, 0, t);
-    void animate(zk, 1, t).then(() => {
-      if (zk.get() !== 1) return;
+    runCamera(zoomTo.current, "none", 520, () => {
+      const sc = top.current;
+      if (sc) {
+        sc.style.height = "";
+        sc.style.aspectRatio = "";
+        sc.style.marginBottom = "";
+      }
+      if (root.current) root.current.style.transformOrigin = "";
       lift(false);
       document.documentElement.style.overflowAnchor = "";
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- motion values are stable
+    zoomTo.current = "none";
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refs only
   }, [reduce]);
+  leaveZoom.current = exitFull;
   useEffect(() => {
     if (!full) return;
-    // Escape leaves the browser's full screen by itself; follow it out
-    const onChange = () => {
-      if (!document.fullscreenElement) exitFull();
-    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.preventDefault();
       e.stopImmediatePropagation();
       exitFull();
     };
-    // a resized window re-aims the camera
+    // a resized window re-aims the camera straight away
     let raf = 0;
     const onResize = () => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => zoomIn(true));
+      raf = requestAnimationFrame(() => {
+        const r = root.current;
+        if (!r) return;
+        zoomAnim.current?.cancel();
+        r.style.transform = "";
+        if (top.current) {
+          top.current.style.height = "";
+          top.current.style.marginBottom = "";
+        }
+        const to = aimCamera();
+        if (!to) return;
+        zoomTo.current = to;
+        r.style.transform = to;
+      });
     };
     // hold the page where it was, whatever tries to scroll it
     const onScroll = () => {
       if (window.scrollY !== pinned.current) window.scrollTo(0, pinned.current);
     };
-    window.addEventListener("scroll", onScroll);
-    document.addEventListener("fullscreenchange", onChange);
     window.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onScroll);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      document.removeEventListener("fullscreenchange", onChange);
       window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
       document.body.style.overflow = overflow;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- zoomIn reads refs and motion values
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- aimCamera reads refs
   }, [full, exitFull]);
 
   const screen = "relative overflow-hidden rounded-[6px] bg-black shadow-[inset_0_0_0_2px_rgba(0,0,0,0.6)]";
@@ -474,17 +484,16 @@ export const GamePocket = () => {
       ref={root}
       onKeyDown={onLibraryKey}
       className={`relative mx-auto w-full max-w-[460px] select-none [perspective:1600px] ${full ? "z-[2]" : ""}`}
-      style={{ x: zx, y: zy, scale: zk, transformOrigin: origin }}
       role="group"
       aria-label="SS Pocket, a handheld with all my games"
     >
       {/* its shadow on the "desk" */}
       <div className="pointer-events-none absolute inset-x-[8%] -bottom-6 h-10 rounded-[50%] bg-black/45 blur-2xl" aria-hidden="true" />
-      <motion.div className={`relative [transform-style:preserve-3d]`} style={{ rotateX: tiltX, rotateY: tiltY }}>
-      <motion.div className={`relative [transform-style:preserve-3d]`} animate={{ rotateX: baseLean }} transition={{ type: "spring", stiffness: 90, damping: 16 }} style={{ transformOrigin: "50% 60%" }}>
+      <motion.div className={`relative ${full ? "" : "[transform-style:preserve-3d]"}`} style={{ rotateX: tiltX, rotateY: tiltY }}>
+      <motion.div className={`relative ${full ? "" : "[transform-style:preserve-3d]"}`} animate={{ rotateX: baseLean }} transition={{ type: "spring", stiffness: 90, damping: 16 }} style={{ transformOrigin: "50% 60%" }}>
       {/* the lid: the top screen, leaning on its hinge */}
-      <motion.div className={`relative [transform-style:preserve-3d]`} animate={{ rotateX: lidLean }} transition={{ type: "spring", stiffness: 90, damping: 16 }} style={{ transformOrigin: "50% 100%" }}>
-      <Depth radius="rounded-t-[30px] rounded-b-[10px]" />
+      <motion.div className={`relative ${full ? "" : "[transform-style:preserve-3d]"}`} animate={{ rotateX: lidLean }} transition={{ type: "spring", stiffness: 90, damping: 16 }} style={{ transformOrigin: "50% 100%" }}>
+      {!full && <Depth radius="rounded-t-[30px] rounded-b-[10px]" />}
       <div style={{ transform: "translateZ(1px)" }} className={`relative rounded-t-[30px] rounded-b-[10px] bg-gradient-to-b from-svc-device to-svc-ink p-4 pb-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] ring-1 ring-svc-border sm:p-5`}>
         <div className="mb-2.5 flex items-center justify-between px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
           <span className="flex items-center gap-1.5">
@@ -494,7 +503,7 @@ export const GamePocket = () => {
             SS<span className="text-svc-accent-text">·</span>Pocket
           </span>
         </div>
-        <motion.div ref={top} className={`${screen} aspect-[4/3]`} style={stretch ? { height: topH, aspectRatio: "auto" } : undefined}>
+        <motion.div ref={top} className={`${screen} aspect-[4/3]`}>
           <motion.div className="pointer-events-none absolute inset-0 z-10" style={{ backgroundImage: glare }} aria-hidden="true" />
           {playing ? (
             <Suspense fallback={<div className="grid h-full place-items-center text-[13px] text-white/60">Loading {playing.title}…</div>}>
@@ -555,7 +564,7 @@ export const GamePocket = () => {
 
       {/* the base: D-pad, bottom screen, buttons */}
       <div className="relative [transform-style:preserve-3d]">
-      <Depth radius="rounded-b-[30px] rounded-t-[10px]" />
+      {!full && <Depth radius="rounded-b-[30px] rounded-t-[10px]" />}
       <div style={{ transform: "translateZ(1px)" }} className="relative rounded-b-[30px] rounded-t-[10px] bg-gradient-to-b from-svc-device to-svc-ink p-4 pt-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] ring-1 ring-svc-border sm:p-5">
         <div className="grid grid-cols-2 items-center gap-x-3 gap-y-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-4">
           {/* D-pad */}
@@ -611,7 +620,7 @@ export const GamePocket = () => {
                   <button type="button" onClick={back} className={`flex flex-col items-center gap-0.5 rounded-lg bg-white/10 py-1.5 text-[11px] font-semibold ring-1 ring-white/10 transition-colors duration-150 hover:bg-white/20 active:scale-[0.97] ${focusRing}`}>
                     <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" /> Games
                   </button>
-                  <button type="button" onClick={() => void fullScreen()} className={`flex flex-col items-center gap-0.5 rounded-lg bg-white py-1.5 text-[11px] font-semibold text-black transition-colors duration-150 hover:bg-white/85 active:scale-[0.97] ${focusRing}`}>
+                  <button type="button" onClick={fullScreen} className={`flex flex-col items-center gap-0.5 rounded-lg bg-white py-1.5 text-[11px] font-semibold text-black transition-colors duration-150 hover:bg-white/85 active:scale-[0.97] ${focusRing}`}>
                     <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" /> Full screen
                   </button>
                   {playing.site && (
