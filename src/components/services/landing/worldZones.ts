@@ -292,12 +292,21 @@ const otherZones = (): Zone[] => {
   return out.sort((a, b) => a.label.localeCompare(b.label));
 };
 
-/** Toronto first, then every country A to Z, then every remaining time zone A to Z */
-export const ZONES: Zone[] = (() => {
-  const country = (z: Zone) => z.label.split(", ").pop() ?? z.label;
-  const [toronto, ...rest] = COUNTRY_ZONES;
-  rest.sort((a, b) => country(a).localeCompare(country(b)) || a.label.localeCompare(b.label));
-  return [toronto, ...rest, ...otherZones()];
-})();
-
 export const HOME_TZ = "America/Toronto";
+/** the clock's starting place, and the first entry in the list */
+export const HOME_ZONE: Zone = COUNTRY_ZONES[0];
+
+let cache: Zone[] | null = null;
+/**
+ * Toronto first, then every country A to Z, then every remaining time zone A to Z. Built the first
+ * time it's asked for (when the place picker opens), not on page load: checking ~650 zones against
+ * the browser's time zone data takes a noticeable moment on a phone.
+ */
+export const getZones = (): Zone[] => {
+  if (cache) return cache;
+  const country = (z: Zone) => z.label.split(", ").pop() ?? z.label;
+  const rest = COUNTRY_ZONES.slice(1).sort((a, b) => country(a).localeCompare(country(b)) || a.label.localeCompare(b.label));
+  cache = [HOME_ZONE, ...rest, ...otherZones()];
+  return cache;
+};
+

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Check, ChevronDown, Globe, Search } from "lucide-react";
-import { HOME_TZ, ZONES, type Zone } from "./worldZones";
+import { HOME_TZ, HOME_ZONE, getZones, type Zone } from "./worldZones";
 import { focusRing } from "./ui";
 
 /*
@@ -51,7 +51,7 @@ const relativeToHome = (tz: string, at: Date) => {
 
 export const WorldClock = () => {
   const now = useNow();
-  const [zone, setZone] = useState<Zone>(ZONES[0]);
+  const [zone, setZone] = useState<Zone>(HOME_ZONE);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -68,10 +68,13 @@ export const WorldClock = () => {
   const date = new Intl.DateTimeFormat("en-CA", { timeZone: zone.tz, weekday: "long", month: "long", day: "numeric" }).format(now);
   const offset = utcLabel(offsetMinutes(zone.tz, now));
 
+  // the full list is only built once the picker opens (see getZones)
   const matches = useMemo(() => {
+    if (!open) return [];
+    const all = getZones();
     const s = q.trim().toLowerCase();
-    return s ? ZONES.filter((z) => z.label.toLowerCase().includes(s) || z.tz.toLowerCase().replace(/_/g, " ").includes(s)) : ZONES;
-  }, [q]);
+    return s ? all.filter((z) => z.label.toLowerCase().includes(s) || z.tz.toLowerCase().replace(/_/g, " ").includes(s)) : all;
+  }, [q, open]);
 
   // close on a click outside
   useEffect(() => {
@@ -87,7 +90,7 @@ export const WorldClock = () => {
   useEffect(() => {
     if (!open) return;
     setQ("");
-    setActive(Math.max(0, ZONES.indexOf(zone)));
+    setActive(Math.max(0, getZones().indexOf(zone)));
     input.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening
   }, [open]);

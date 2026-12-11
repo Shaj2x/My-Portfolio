@@ -191,6 +191,8 @@ export const GamePocket = () => {
   const top = useRef<HTMLDivElement>(null);
   /** the top screen zoomed up to fill the window (and then the whole screen) */
   const [full, setFull] = useState(false);
+  /** a touch screen, where the zoomed-in arcade games need on-screen controls */
+  const [touch] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
   const fullRef = useRef(false);
   fullRef.current = full;
   const active = useRef(false);
@@ -344,7 +346,8 @@ export const GamePocket = () => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     // a close-up: the screen takes most of the window, with the top bezel and its label above it
-    const above = vh * 0.12;
+    // (on a tall phone screen, enough room above the shell's label for the Exit button)
+    const above = vh > vw ? Math.max(vh * 0.12, 150) : vh * 0.12;
     const below = vh * 0.045;
     const availW = vw - 32;
     const availH = vh - above - below;
@@ -362,7 +365,9 @@ export const GamePocket = () => {
     r.style.transformOrigin = `${ox}px ${oy}px`;
     const k = Math.min(availW / w, availH / h);
     const tx = vw / 2 - (sr.left + w / 2);
-    const ty = above + availH / 2 - (sr.top + h / 2);
+    // on a tall phone screen the game sits at the top, leaving the bottom for the on-screen controls
+    const centerY = vh > vw ? above + (h * k) / 2 : above + availH / 2;
+    const ty = centerY - (sr.top + h / 2);
     return `translate3d(${tx}px, ${ty}px, 0) scale(${k})`;
   };
   const runCamera = (from: string, to: string, ms: number, done?: () => void) => {
@@ -480,6 +485,41 @@ export const GamePocket = () => {
         </motion.button>
       )}
     </AnimatePresence>
+    {/* on a touch screen the handheld's own buttons are off-screen while zoomed in, so the arcade
+        games get a translucent D-pad and A/B over the screen instead (the website games are tapped) */}
+    <AnimatePresence>
+      {full && touch && playing && !playing.site && (
+        <motion.div
+          key="pad"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-[3] flex items-end justify-between p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { delay: reduce ? 0 : 0.5, duration: 0.25 } }}
+          exit={{ opacity: 0, transition: { duration: 0.15 } }}
+        >
+          <div className="pointer-events-auto relative grid h-[132px] w-[132px] grid-cols-3 grid-rows-3" role="group" aria-label="D-pad">
+            {(
+              [
+                ["ArrowUp", "col-start-2 row-start-1 rounded-t-xl", "Up"],
+                ["ArrowLeft", "col-start-1 row-start-2 rounded-l-xl", "Left"],
+                ["ArrowRight", "col-start-3 row-start-2 rounded-r-xl", "Right"],
+                ["ArrowDown", "col-start-2 row-start-3 rounded-b-xl", "Down"],
+              ] as const
+            ).map(([k, pos, name]) => (
+              <HwButton key={k} label={name} onDown={() => dpad(k, true)} onUp={() => dpad(k, false)} className={`${pos} touch-none bg-white/20 ring-1 ring-white/25 backdrop-blur active:bg-white/40`} />
+            ))}
+            <span className="col-start-2 row-start-2 bg-white/20 backdrop-blur" aria-hidden="true" />
+          </div>
+          <div className="pointer-events-auto flex items-end gap-4">
+            <HwButton label="B" onDown={() => btnB(true)} onUp={() => btnB(false)} className="mb-1 grid h-16 w-16 touch-none place-items-center rounded-full bg-white/20 text-lg font-bold text-white ring-1 ring-white/25 backdrop-blur active:bg-white/40">
+              B
+            </HwButton>
+            <HwButton label="A" onDown={() => btnA(true)} onUp={() => btnA(false)} className="mb-10 grid h-[72px] w-[72px] touch-none place-items-center rounded-full bg-svc-accent/80 text-xl font-bold text-svc-on-accent ring-1 ring-white/30 backdrop-blur active:bg-svc-accent">
+              A
+            </HwButton>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
     <motion.div
       ref={root}
       onKeyDown={onLibraryKey}
@@ -562,8 +602,8 @@ export const GamePocket = () => {
       {/* the hinge: a rounded barrel */}
       <div className="relative mx-6 h-3.5 rounded-full bg-gradient-to-b from-black/60 via-svc-device to-black/70 ring-1 ring-svc-border" style={{ transform: "translateZ(-4px)" }} aria-hidden="true" />
 
-      {/* the base: D-pad, bottom screen, buttons */}
-      <div className="relative [transform-style:preserve-3d]">
+      {/* the base: D-pad, bottom screen, buttons (faded out while zoomed in on the top screen) */}
+      <div className={`relative transition-opacity duration-300 ${full ? "pointer-events-none opacity-0" : "[transform-style:preserve-3d]"}`}>
       {!full && <Depth radius="rounded-b-[30px] rounded-t-[10px]" />}
       <div style={{ transform: "translateZ(1px)" }} className="relative rounded-b-[30px] rounded-t-[10px] bg-gradient-to-b from-svc-device to-svc-ink p-4 pt-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] ring-1 ring-svc-border sm:p-5">
         <div className="grid grid-cols-2 items-center gap-x-3 gap-y-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-4">
