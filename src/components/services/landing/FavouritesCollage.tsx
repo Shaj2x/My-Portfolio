@@ -107,18 +107,18 @@ const Web = () => (
 const FAVOURITES: { label: string; art: ReactNode; bg: string; tilt: number; place: string }[] = [
   { label: "Basketball", art: <Ball />, bg: "from-[#ffe7d1] to-[#ffc79a]", tilt: -6, place: "left-0 top-2" },
   { label: "Cologne", art: <Cologne />, bg: "from-[#3a2a1a] to-[#1a120b]", tilt: 5, place: "right-0 top-6" },
-  { label: "Legos", art: <Bricks />, bg: "from-[#e4f0ff] to-[#c4dcff]", tilt: 4, place: "left-3 top-[172px]" },
-  { label: "Web design", art: <Web />, bg: "from-[#efeaff] to-[#d6ccff]", tilt: -4, place: "right-2 top-[190px]" },
+  { label: "Legos", art: <Bricks />, bg: "from-[#e4f0ff] to-[#c4dcff]", tilt: 4, place: "left-3 top-[160px]" },
+  { label: "Web design", art: <Web />, bg: "from-[#efeaff] to-[#d6ccff]", tilt: -4, place: "right-2 top-[176px]" },
 ];
 
 export const FavouritesCollage = () => {
   const reduce = useReducedMotion();
   return (
-    <figure className="relative mx-auto h-[362px] w-full max-w-[300px]" aria-label="A few of my favourite things: basketball, cologne, Legos and web design">
+    <figure className="relative mx-auto h-[334px] w-full max-w-[280px]" aria-label="A few of my favourite things: basketball, cologne, Legos and web design">
       {FAVOURITES.map((f, i) => (
         <div
           key={f.label}
-          className={`group absolute ${f.place} w-[134px] rounded-[10px] bg-white p-2 pb-1 shadow-svc-card ring-1 ring-black/5 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:z-10 hover:shadow-svc-lift`}
+          className={`group absolute ${f.place} w-[124px] rounded-[10px] bg-white p-2 pb-1 shadow-svc-card ring-1 ring-black/5 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:z-10 hover:shadow-svc-lift`}
           style={{ transform: reduce ? undefined : `rotate(${f.tilt}deg)`, zIndex: i === 1 || i === 3 ? 2 : 1 }}
           onPointerEnter={(e) => !reduce && (e.currentTarget.style.transform = "rotate(0deg) scale(1.06)")}
           onPointerLeave={(e) => !reduce && (e.currentTarget.style.transform = `rotate(${f.tilt}deg)`)}
