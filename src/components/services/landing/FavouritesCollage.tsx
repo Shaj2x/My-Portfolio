@@ -104,29 +104,30 @@ const Web = () => (
   </svg>
 );
 
-const FAVOURITES: { label: string; art: ReactNode; bg: string; tilt: number; place: string }[] = [
-  { label: "Basketball", art: <Ball />, bg: "from-[#ffe7d1] to-[#ffc79a]", tilt: -6, place: "left-0 top-2" },
-  { label: "Cologne", art: <Cologne />, bg: "from-[#3a2a1a] to-[#1a120b]", tilt: 5, place: "right-0 top-6" },
-  { label: "Legos", art: <Bricks />, bg: "from-[#e4f0ff] to-[#c4dcff]", tilt: 4, place: "left-3 top-[160px]" },
-  { label: "Web design", art: <Web />, bg: "from-[#efeaff] to-[#d6ccff]", tilt: -4, place: "right-2 top-[176px]" },
+const FAVOURITES: { label: string; art: ReactNode; bg: string; tilt: number }[] = [
+  { label: "Basketball", art: <Ball />, bg: "from-[#ffe7d1] to-[#ffc79a]", tilt: -6 },
+  { label: "Cologne", art: <Cologne />, bg: "from-[#3a2a1a] to-[#1a120b]", tilt: 5 },
+  { label: "Legos", art: <Bricks />, bg: "from-[#e4f0ff] to-[#c4dcff]", tilt: 4 },
+  { label: "Web design", art: <Web />, bg: "from-[#efeaff] to-[#d6ccff]", tilt: -4 },
 ];
 
+/** the polaroids in one overlapping row, each pinned at its own angle */
 export const FavouritesCollage = () => {
   const reduce = useReducedMotion();
   return (
-    <figure className="relative mx-auto h-[334px] w-full max-w-[280px]" aria-label="A few of my favourite things: basketball, cologne, Legos and web design">
+    <figure className="mx-auto flex w-full max-w-[440px] items-start justify-center px-1 pt-2" aria-label="A few of my favourite things: basketball, cologne, Legos and web design">
       {FAVOURITES.map((f, i) => (
         <div
           key={f.label}
-          className={`group absolute ${f.place} w-[124px] rounded-[10px] bg-white p-2 pb-1 shadow-svc-card ring-1 ring-black/5 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:z-10 hover:shadow-svc-lift`}
-          style={{ transform: reduce ? undefined : `rotate(${f.tilt}deg)`, zIndex: i === 1 || i === 3 ? 2 : 1 }}
-          onPointerEnter={(e) => !reduce && (e.currentTarget.style.transform = "rotate(0deg) scale(1.06)")}
+          className={`group relative w-1/4 min-w-0 rounded-[8px] bg-white p-1.5 pb-0.5 shadow-svc-card ring-1 ring-black/5 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:z-10 hover:shadow-svc-lift ${i > 0 ? "-ml-1" : ""} ${i % 2 ? "mt-3" : ""}`}
+          style={{ transform: reduce ? undefined : `rotate(${f.tilt}deg)`, zIndex: i % 2 ? 2 : 1 }}
+          onPointerEnter={(e) => !reduce && (e.currentTarget.style.transform = "rotate(0deg) scale(1.08)")}
           onPointerLeave={(e) => !reduce && (e.currentTarget.style.transform = `rotate(${f.tilt}deg)`)}
         >
-          <div className={`aspect-square overflow-hidden rounded-[6px] bg-gradient-to-br ${f.bg} p-3`}>{f.art}</div>
-          <figcaption className="font-['Caveat'] py-0.5 text-center text-[22px] font-bold leading-tight text-neutral-800">{f.label}</figcaption>
+          <div className={`aspect-square overflow-hidden rounded-[5px] bg-gradient-to-br ${f.bg} p-2`}>{f.art}</div>
+          <figcaption className="font-['Caveat'] whitespace-nowrap py-0.5 text-center text-[clamp(12px,3.1vw,18px)] font-bold leading-tight tracking-[-0.01em] text-neutral-800 lg:text-[clamp(13px,1.2vw,18px)]">{f.label}</figcaption>
           {/* a strip of tape holding it up */}
-          <span className="absolute -top-2 left-1/2 h-4 w-12 -translate-x-1/2 rotate-[-4deg] rounded-[2px] bg-white/70 shadow-sm ring-1 ring-black/5" aria-hidden="true" />
+          <span className="absolute -top-1.5 left-1/2 h-3 w-9 -translate-x-1/2 rotate-[-4deg] rounded-[2px] bg-white/70 shadow-sm ring-1 ring-black/5" aria-hidden="true" />
         </div>
       ))}
     </figure>

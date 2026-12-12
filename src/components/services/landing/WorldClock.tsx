@@ -49,7 +49,8 @@ const relativeToHome = (tz: string, at: Date) => {
   return `${hoursText(Math.abs(d))} ${d > 0 ? "ahead of" : "behind"} Toronto`;
 };
 
-export const WorldClock = () => {
+/** `className` replaces the default inset box, e.g. when the clock is its own card */
+export const WorldClock = ({ className }: { className?: string }) => {
   const now = useNow();
   const [zone, setZone] = useState<Zone>(HOME_ZONE);
   const [open, setOpen] = useState(false);
@@ -121,7 +122,7 @@ export const WorldClock = () => {
   };
 
   return (
-    <div ref={wrap} className="relative mt-6 rounded-[18px] border border-svc-border bg-svc-bg/60 p-4 sm:p-5">
+    <div ref={wrap} className={`relative ${className ?? "mt-6 rounded-[18px] border border-svc-border bg-svc-bg/60 p-4 sm:p-5"}`}>
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.1em] text-svc-muted">
           <Globe className="h-3.5 w-3.5" aria-hidden="true" /> World clock
