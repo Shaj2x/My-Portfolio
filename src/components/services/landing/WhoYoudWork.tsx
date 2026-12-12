@@ -1,7 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Github, Linkedin, MapPin } from "lucide-react";
-import { Link } from "react-router-dom";
-import { demoLinks, profile } from "@/data/portfolio";
+import { ArrowRight, Github, Linkedin, MapPin } from "lucide-react";
+import { profile } from "@/data/portfolio";
 import { EASE_OUT } from "./motion";
 import { focusRing } from "./ui";
 import { WorldClock } from "./WorldClock";
@@ -13,13 +12,6 @@ import { FavouritesCollage } from "./FavouritesCollage";
  */
 
 const AGENCY = ["Account manager", "Project manager", "Designer", "Developer", "QA tester", "Support desk"];
-
-/** what I'm building right now, each linked to where you can see it */
-const BUILDING = [
-  { name: "DevAssist", line: "AI agents that test every code change before it ships", to: "/work/devassist" },
-  { name: "Schematica", line: "A photo of a circuit, turned into a live simulation", to: "/work/schematica" },
-  { name: "Digital Dash", line: "A study dashboard students style their own way", href: demoLinks["digitaldash"] },
-];
 
 const link = `inline-flex items-center gap-1.5 rounded-full border border-svc-border bg-svc-bg/60 px-3.5 py-2 text-[13px] font-semibold text-svc-text transition-colors duration-150 hover:border-svc-accent hover:text-svc-accent-text ${focusRing}`;
 
@@ -39,6 +31,8 @@ export const WhoYoudWork = () => {
 
   return (
     <div className="mt-12 grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      {/* left: who I am, then a bit about me */}
+      <div className="flex flex-col gap-4 sm:gap-5">
       {/* the profile card */}
       <div className="flex flex-col rounded-[24px] border border-svc-border bg-svc-surface p-6 shadow-svc-card sm:p-8">
         <div className="flex items-center gap-4">
@@ -69,47 +63,7 @@ export const WhoYoudWork = () => {
           </div>
         </dl>
 
-        <WorldClock />
-
-        {/* what I'm working on right now */}
-        <div className="mt-6">
-          <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-svc-muted">
-            <span className="relative flex h-2 w-2" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-svc-success opacity-60 motion-reduce:hidden" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-svc-success" />
-            </span>
-            Building right now
-          </p>
-          <ul className="mt-3 divide-y divide-svc-border rounded-[16px] border border-svc-border bg-svc-bg/60">
-            {BUILDING.map((b) => {
-              const inner = (
-                <>
-                  <span className="min-w-0">
-                    <span className="block text-[15px] font-semibold text-svc-text">{b.name}</span>
-                    <span className="block text-[13px] leading-snug text-svc-muted">{b.line}</span>
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-svc-muted transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-svc-accent-text" aria-hidden="true" />
-                </>
-              );
-              const cls = `group flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 first:rounded-t-[16px] last:rounded-b-[16px] hover:bg-svc-tint/60 ${focusRing}`;
-              return (
-                <li key={b.name}>
-                  {b.to ? (
-                    <Link to={b.to} className={cls}>
-                      {inner}
-                    </Link>
-                  ) : (
-                    <a href={b.href} target="_blank" rel="noopener noreferrer" className={cls}>
-                      {inner}
-                    </a>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        <div className="mt-auto flex flex-wrap gap-2 pt-7">
+        <div className="flex flex-wrap gap-2 pt-7">
           <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className={link}>
             <Linkedin className="h-4 w-4" aria-hidden="true" /> LinkedIn
           </a>
@@ -119,6 +73,18 @@ export const WhoYoudWork = () => {
         </div>
       </div>
 
+      {/* a short about me, in my words, with a collage of my favourite things */}
+      <div className="flex flex-1 flex-col justify-center gap-6 rounded-[24px] border border-svc-border bg-svc-surface p-6 shadow-svc-card sm:p-8">
+        <div>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-svc-muted">About me</p>
+          <p className="mt-3 text-[15px] leading-[1.6] text-svc-secondary">{profile.servicesAbout}</p>
+        </div>
+        <FavouritesCollage />
+      </div>
+      </div>
+
+      {/* right: the claim, drawn, then the time where I am */}
+      <div className="flex flex-col gap-4 sm:gap-5">
       {/* the claim, drawn: six hand-offs at an agency, none here */}
       <motion.div {...parent} className="flex flex-col rounded-[24px] border border-svc-border bg-svc-surface p-6 shadow-svc-card sm:p-8">
         <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-svc-muted">Who touches your project</p>
@@ -151,19 +117,13 @@ export const WhoYoudWork = () => {
           </li>
         </ul>
 
-        {/* a short about me, in my words, with a collage of my favourite things on the right */}
-        <div className="mt-auto pt-8">
-          <div className="grid items-center gap-5 rounded-[18px] border border-svc-border bg-svc-bg/60 p-5 sm:grid-cols-2 sm:gap-6 sm:p-6">
-            <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-svc-muted">About me</p>
-              <p className="mt-3 text-[15px] leading-[1.6] text-svc-secondary">{profile.servicesAbout}</p>
-            </div>
-            <div className="order-first flex justify-center sm:order-none">
-              <FavouritesCollage />
-            </div>
-          </div>
-        </div>
       </motion.div>
+
+      {/* the world clock, as its own card */}
+      <div className="flex flex-1 flex-col justify-center rounded-[24px] border border-svc-border bg-svc-surface p-6 shadow-svc-card sm:p-8">
+        <WorldClock className="" />
+      </div>
+      </div>
     </div>
   );
 };
